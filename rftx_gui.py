@@ -1,14 +1,14 @@
 import sys
 import os
 import time
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
     QLabel, QProgressBar, QComboBox, QMessageBox, QFileDialog, QTabWidget,
-    QTextEdit, QSplashScreen, QToolTip, QGridLayout
+    QTextEdit, QSplashScreen, QGridLayout
 )
-from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
-from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from rftx_flasherr import BMWFlasher
+from PyQt6.QtGui import QFont, QPixmap, QIcon, QPalette, QColor
+from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer
+from RFTX_FLASHER import BMWFlasher
 from tune_matcher import TuneMatcher
 import logging
 
@@ -82,6 +82,8 @@ class RFTXMainWindow(QMainWindow):
         self.setup_logging()
         self.thread = None
         self.ecu_info = {}
+        self.last_available_ports = []
+        self.setup_port_monitoring()
 
     def init_ui(self):
         self.setWindowTitle("RFTX TUNING – BMW ECU Flasher")
@@ -90,14 +92,14 @@ class RFTXMainWindow(QMainWindow):
 
         # Set dark theme
         palette = QPalette()
-        palette.setColor(QPalette.Window, QColor(28, 28, 28))
-        palette.setColor(QPalette.WindowText, Qt.white)
-        palette.setColor(QPalette.Base, QColor(38, 38, 38))
-        palette.setColor(QPalette.AlternateBase, QColor(48, 48, 48))
-        palette.setColor(QPalette.Text, Qt.white)
-        palette.setColor(QPalette.Button, QColor(58, 58, 58))
-        palette.setColor(QPalette.ButtonText, Qt.white)
-        palette.setColor(QPalette.Highlight, QColor(0, 120, 255))
+        palette.setColor(QPalette.ColorRole.Window, QColor(28, 28, 28))
+        palette.setColor(QPalette.ColorRole.WindowText, QColor(255, 255, 255))
+        palette.setColor(QPalette.ColorRole.Base, QColor(38, 38, 38))
+        palette.setColor(QPalette.ColorRole.AlternateBase, QColor(48, 48, 48))
+        palette.setColor(QPalette.ColorRole.Text, QColor(255, 255, 255))
+        palette.setColor(QPalette.ColorRole.Button, QColor(58, 58, 58))
+        palette.setColor(QPalette.ColorRole.ButtonText, QColor(255, 255, 255))
+        palette.setColor(QPalette.ColorRole.Highlight, QColor(0, 120, 255))
         self.setPalette(palette)
 
         # Central widget and layout
@@ -116,7 +118,7 @@ class RFTXMainWindow(QMainWindow):
         """)
         header_layout = QHBoxLayout(header_widget)
         header_label = QLabel("RFTX TUNING")
-        header_label.setFont(QFont("Segoe UI", 24, QFont.Bold))
+        header_label.setFont(QFont("Segoe UI", 24, QFont.Weight.Bold))
         header_label.setStyleSheet("color: white; padding: 5px;")
         header_layout.addWidget(header_label)
         header_layout.addStretch()
@@ -160,20 +162,38 @@ class RFTXMainWindow(QMainWindow):
         home_layout.setSpacing(10)
         home_label = QLabel("Connect to Your BMW ECU")
         home_label.setFont(QFont("Segoe UI", 16))
-        home_label.setAlignment(Qt.AlignCenter)
+        home_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         home_label.setStyleSheet("color: #FFFFFF; padding: 10px;")
         home_layout.addWidget(home_label)
 
         port_group = QWidget()
         port_layout = QHBoxLayout(port_group)
         port_label = QLabel("COM Port:")
-        port_label.setFont(QFont("Segoe UI", 12))
+        port_label.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+        port_label.setStyleSheet("color: #FFFFFF; padding: 5px;")
+        port_label.setMinimumWidth(100)
         self.port_combo = QComboBox()
         self.port_combo.addItems(self.flasher.find_available_ports())
-        self.port_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.port_combo.setStyleSheet("""
+            QComboBox {
+                padding: 8px;
+                background: #3A3A3A;
+                color: white;
+                border: 1px solid #555555;
+                border-radius: 4px;
+                min-width: 150px;
+            }
+            QComboBox:hover {
+                border: 1px solid #0078FF;
+            }
+            QComboBox::drop-down {
+                border: none;
+                padding-right: 5px;
+            }
+        """)
         self.connect_button = QPushButton("Connect")
         self.connect_button.setStyleSheet(button_style)
-        self.connect_button.setToolTip("Connect to the ECU using the selected COM port")
+        self.connect_button.setToolTip("Connect to the ECU using the selected COM port (auto-detects port changes)")
         self.connect_button.clicked.connect(self.on_connect_clicked)
         port_layout.addWidget(port_label)
         port_layout.addWidget(self.port_combo)
@@ -206,7 +226,7 @@ class RFTXMainWindow(QMainWindow):
         flash_layout.setSpacing(10)
         flash_label = QLabel("Flash Your ECU")
         flash_label.setFont(QFont("Segoe UI", 16))
-        flash_label.setAlignment(Qt.AlignCenter)
+        flash_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         flash_label.setStyleSheet("color: #FFFFFF; padding: 10px;")
         flash_layout.addWidget(flash_label)
 
@@ -249,7 +269,7 @@ class RFTXMainWindow(QMainWindow):
         self.status_label = QLabel("")
         self.status_label.setFont(QFont("Segoe UI", 12))
         self.status_label.setStyleSheet("color: #FF4444; padding: 5px;")
-        self.status_label.setAlignment(Qt.AlignCenter)
+        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         flash_layout.addWidget(self.status_label)
 
         self.tune_list = QTextEdit()
@@ -316,7 +336,7 @@ class RFTXMainWindow(QMainWindow):
         help_layout.setSpacing(10)
         help_title = QLabel("RFTX TUNING – User Guide")
         help_title.setFont(QFont("Segoe UI", 16))
-        help_title.setAlignment(Qt.AlignCenter)
+        help_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         help_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
         help_layout.addWidget(help_title)
 
@@ -394,7 +414,7 @@ class RFTXMainWindow(QMainWindow):
         about_layout.setSpacing(10)
         about_title = QLabel("About RFTX TUNING")
         about_title.setFont(QFont("Segoe UI", 16))
-        about_title.setAlignment(Qt.AlignCenter)
+        about_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
         about_layout.addWidget(about_title)
 
@@ -413,9 +433,9 @@ class RFTXMainWindow(QMainWindow):
         self.tabs.addTab(about_widget, "About Us")
 
         # Footer
-        footer = QLabel("RFTX TUNING – Free BMW ECU Flasher | v1.0 | Contact: rftxtuning@gmail.com")
+        footer = QLabel("RFTX TUNING – Free BMW ECU Flasher | v0.0.2 | Contact: rftxtuning@gmail.com")
         footer.setFont(QFont("Segoe UI", 9))
-        footer.setAlignment(Qt.AlignCenter)
+        footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         footer.setStyleSheet("color: #666666; padding: 10px;")
         main_layout.addWidget(footer)
 
@@ -435,13 +455,57 @@ class RFTXMainWindow(QMainWindow):
         log_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
         logger.addHandler(log_handler)
 
+    def setup_port_monitoring(self):
+        """Set up automatic COM port monitoring."""
+        # Initialize the port list
+        self.last_available_ports = self.flasher.find_available_ports()
+        
+        # Create a timer to check for port changes every 2 seconds
+        self.port_monitor_timer = QTimer(self)
+        self.port_monitor_timer.timeout.connect(self.check_port_changes)
+        self.port_monitor_timer.start(2000)  # Check every 2 seconds
+        
+        logger.info("COM port auto-detection enabled")
+
+    def check_port_changes(self):
+        """Check if COM ports have changed and update the list automatically."""
+        current_ports = self.flasher.find_available_ports()
+        
+        # Only update if there's a change
+        if set(current_ports) != set(self.last_available_ports):
+            # Store the currently selected port
+            current_port = self.port_combo.currentText()
+            
+            # Determine what changed
+            added_ports = set(current_ports) - set(self.last_available_ports)
+            removed_ports = set(self.last_available_ports) - set(current_ports)
+            
+            # Update the combo box
+            self.port_combo.clear()
+            self.port_combo.addItems(current_ports)
+            
+            # Try to reselect the previously selected port if it's still available
+            if current_port and current_port in current_ports:
+                self.port_combo.setCurrentText(current_port)
+            
+            # Log the changes
+            if added_ports:
+                logger.info(f"COM port(s) connected: {', '.join(sorted(added_ports))}")
+                self.log_text.append(f"✓ Connected: {', '.join(sorted(added_ports))}")
+            if removed_ports:
+                logger.info(f"COM port(s) disconnected: {', '.join(sorted(removed_ports))}")
+                self.log_text.append(f"✗ Disconnected: {', '.join(sorted(removed_ports))}")
+            
+            # Update the last known ports
+            self.last_available_ports = current_ports
+
     def show_splash(self):
         """Show loading splash screen."""
         splash = QSplashScreen(QPixmap(400, 200))
         splash.setStyleSheet("background-color: #1C1C1C; color: #0078FF;")
         label = QLabel("RFTX TUNING\nLoading...", splash)
-        label.setFont(QFont("Segoe UI", 18, QFont.Bold))
-        label.setAlignment(Qt.AlignCenter)
+        label.setFont(QFont("Segoe UI", 18, QFont.Weight.Bold))
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setStyleSheet("color: #0078FF;")
         label.resize(400, 200)
         splash.show()
@@ -534,9 +598,9 @@ class RFTXMainWindow(QMainWindow):
             self, "Battery Warning",
             "Ensure your vehicle's battery is fully charged or connected to a 12V+ charger. "
             "Power loss during flashing can damage the ECU. Do you want to proceed?",
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No
         )
-        if reply == QMessageBox.Yes:
+        if reply == QMessageBox.StandardButton.Yes:
             self.thread = FlasherThread(self.flasher, "flash", flash_file=self.selected_file)
             self.thread.progress.connect(self.progress_bar.setValue)
             self.thread.finished.connect(self.on_operation_finished)
@@ -631,6 +695,10 @@ class RFTXMainWindow(QMainWindow):
             QMessageBox.critical(self, "Error", message)
 
     def closeEvent(self, event):
+        # Stop the port monitoring timer
+        if hasattr(self, 'port_monitor_timer'):
+            self.port_monitor_timer.stop()
+        
         self.flasher.disconnect()
         self.tune_matcher.cleanup()
         event.accept()
@@ -641,4 +709,4 @@ if __name__ == "__main__":
     window = RFTXMainWindow()
     window.show_splash()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
