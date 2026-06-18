@@ -1,0 +1,145 @@
+# RFTX TUNING – BMW ECU Flasher
+
+Free BMW ECU flashing and diagnostic tool with support for **K+DCAN** and **ENET** interfaces. Communicates with engine control units over CAN using ISO-TP (K+DCAN) or HSFZ over Ethernet (ENET).
+
+## Features
+
+- Read ECU information (VIN, ECU ID, software/hardware version, ECU type)
+- Flash calibration and firmware from `.bin` files
+- Backup ECU memory to a file
+- Read and clear diagnostic trouble codes (DTCs)
+- Live data monitoring
+- ECU reset
+- Automatic tune matching from a `tunes/` directory
+- Graphical UI and command-line interface
+
+## Supported ECUs
+
+| ECU Type   | Protocol  | Typical Interface |
+|------------|-----------|-------------------|
+| MSD80      | KWP2000   | K+DCAN            |
+| MSD81      | KWP2000   | K+DCAN            |
+| MEVD17.2   | UDS       | K+DCAN / ENET     |
+| MG1        | UDS       | ENET              |
+| MD1        | UDS       | ENET              |
+
+E-series vehicles (MSD80/81) generally require a **K+DCAN** cable. F-series and newer platforms typically use an **ENET** cable connected to the OBD port.
+
+## Hardware
+
+### K+DCAN (Serial)
+
+USB K+DCAN adapter connected to the vehicle OBD-II port. The tool opens a COM port at 500 kbps and sends raw CAN diagnostic frames (IDs `0x6F1` / `0x6F9`) with ISO-TP framing.
+
+### ENET (HSFZ)
+
+BMW ENET cable over Ethernet. The vehicle gateway (ZGW/FEM) listens on **TCP port 6801** using the **HSFZ** protocol. Diagnostic messages are routed to CAN-bus ECUs through the gateway.
+
+- Default gateway IP: `169.254.5.77` (link-local; yours may differ)
+- Use **Discover** in the GUI or `--discover-enet` on the CLI to scan the `169.254.x.x` network
+- Select the target ECU address (default **DME** at `0x12`)
+
+### ENET CAN Tunnel
+
+For CAN-over-Ethernet bridge devices that expose raw CAN frames over TCP (default port **6802**). Uses the same ISO-TP framing as K+DCAN.
+
+## Requirements
+
+- Python 3.8+
+- Windows (primary target; may work on Linux/macOS with serial port support)
+
+### Python packages
+
+```bash
+pip install pyserial PyQt5
+```
+
+## Installation
+
+1. Clone or download this repository.
+2. Install dependencies (see above).
+3. Optional: create a `tunes/` folder and add `.bin` tune files or `.zip` tune packages with `tune_info.json` for automatic matching.
+
+## Usage
+
+### Graphical interface
+
+```bash
+python rftx_gui.py
+```
+
+1. Open the **Home** tab.
+2. Choose an interface:
+   - **K+DCAN (Serial)** — select your COM port
+   - **ENET (HSFZ)** — enter gateway IP, pick ECU target, or click **Discover**
+   - **ENET CAN Tunnel** — enter the bridge IP address
+3. Click **Connect**. ECU info appears after a successful connection.
+4. Use the **Flash**, **DTC**, **Settings**, and **Logs** tabs for other operations.
+
+### Command line
+
+```bash
+# Discover ENET gateways on the network
+python RFTX_FLASHER.py --discover-enet
+
+# Read ECU info via K+DCAN
+python RFTX_FLASHER.py --interface k+dcan --port COM3 --info
+
+# Read ECU info via ENET (DME at 0x12)
+python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --info
+
+# Flash a tune file
+python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --flash tune.bin
+
+# Backup ECU
+python RFTX_FLASHER.py --interface k+dcan --port COM3 --backup backup.bin
+
+# Read / clear DTCs
+python RFTX_FLASHER.py --interface enet --dtcs
+python RFTX_FLASHER.py --interface enet --clear-dtcs
+
+# Reset ECU
+python RFTX_FLASHER.py --interface k+dcan --port COM3 --reset
+```
+
+#### CLI options
+
+| Option            | Description                                      |
+|-------------------|--------------------------------------------------|
+| `--interface`     | `k+dcan` (default), `enet`, or `enet_can`        |
+| `--port`          | COM port (K+DCAN) or host IP (ENET CAN tunnel)   |
+| `--enet-host`     | ENET gateway IP (default: `169.254.5.77`)      |
+| `--enet-target`   | HSFZ ECU address in hex (default: `0x12` / DME)  |
+| `--discover-enet` | Scan for ENET gateways and exit                  |
+| `--info`          | Read ECU information                             |
+| `--backup FILE`   | Backup ECU to file                               |
+| `--flash FILE`    | Flash ECU from `.bin` file                       |
+| `--dtcs`          | Read DTCs                                        |
+| `--clear-dtcs`    | Clear DTCs                                       |
+| `--live-data`     | Read live data (10 samples)                      |
+| `--reset`         | Reset ECU                                        |
+
+## Project structure
+
+```
+RFTX_SOFTWARE/
+├── RFTX_FLASHER.py   # Core flasher, transports, and CLI
+├── rftx_gui.py       # PyQt5 graphical interface
+├── tune_matcher.py   # Tune package matching logic
+├── tunes/            # Optional tune files (not included)
+└── README.md
+```
+
+Logs are written to `rftx_flasher.log` (CLI/core) and `RFTX.log` (GUI).
+
+## Safety
+
+- Maintain a **stable 12 V+ power supply** during flashing (battery charger recommended).
+- Do **not** disconnect the cable or turn off power while a flash is in progress.
+- Always **back up** the ECU before flashing.
+- Use tune files that match your ECU type and software version.
+- ECU modification may void warranties or violate local regulations. Use at your own risk.
+
+## Contact
+
+**RFTX TUNING** — rftxtuning@gmail.com
