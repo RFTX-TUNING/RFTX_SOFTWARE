@@ -4,11 +4,11 @@ import time
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
     QLabel, QProgressBar, QComboBox, QMessageBox, QFileDialog, QTabWidget,
-    QTextEdit, QSplashScreen, QToolTip, QGridLayout
+    QTextEdit, QSplashScreen, QToolTip, QGridLayout, QLineEdit
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from rftx_flasherr import BMWFlasher
+from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS
 from tune_matcher import TuneMatcher
 import logging
 
@@ -40,7 +40,12 @@ class FlasherThread(QThread):
         try:
             if self.operation == "connect":
                 self.status.emit("Connecting to ECU...")
-                success = self.flasher.connect(self.kwargs.get("port"))
+                success = self.flasher.connect(
+                    port_name=self.kwargs.get("port"),
+                    interface=self.kwargs.get("interface"),
+                    enet_host=self.kwargs.get("enet_host"),
+                    enet_target=self.kwargs.get("enet_target"),
+                )
                 self.finished.emit(success, "Connected to ECU" if success else "Failed to connect to ECU", {})
             elif self.operation == "read_info":
                 self.status.emit("Reading ECU information...")
@@ -165,19 +170,65 @@ class RFTXMainWindow(QMainWindow):
         home_layout.addWidget(home_label)
 
         port_group = QWidget()
-        port_layout = QHBoxLayout(port_group)
+        port_layout = QVBoxLayout(port_group)
+
+        interface_row = QHBoxLayout()
+        interface_label = QLabel("Interface:")
+        interface_label.setFont(QFont("Segoe UI", 12))
+        self.interface_combo = QComboBox()
+        self.interface_combo.addItem("K+DCAN (Serial)", BMWFlasher.INTERFACE_KDCAN)
+        self.interface_combo.addItem("ENET (HSFZ)", BMWFlasher.INTERFACE_ENET)
+        self.interface_combo.addItem("ENET CAN Tunnel", BMWFlasher.INTERFACE_ENET_CAN)
+        self.interface_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.interface_combo.currentIndexChanged.connect(self.on_interface_changed)
+        interface_row.addWidget(interface_label)
+        interface_row.addWidget(self.interface_combo)
+        port_layout.addLayout(interface_row)
+
+        self.kdcan_row = QWidget()
+        kdcan_layout = QHBoxLayout(self.kdcan_row)
         port_label = QLabel("COM Port:")
         port_label.setFont(QFont("Segoe UI", 12))
         self.port_combo = QComboBox()
         self.port_combo.addItems(self.flasher.find_available_ports())
         self.port_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        kdcan_layout.addWidget(port_label)
+        kdcan_layout.addWidget(self.port_combo)
+        port_layout.addWidget(self.kdcan_row)
+
+        self.enet_row = QWidget()
+        enet_layout = QHBoxLayout(self.enet_row)
+        enet_label = QLabel("Gateway IP:")
+        enet_label.setFont(QFont("Segoe UI", 12))
+        self.enet_host_input = QLineEdit(HSFZ_DEFAULT_HOST)
+        self.enet_host_input.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.enet_target_label = QLabel("ECU Target:")
+        self.enet_target_label.setFont(QFont("Segoe UI", 12))
+        self.enet_target_combo = QComboBox()
+        for name, addr in HSFZ_ECU_TARGETS.items():
+            self.enet_target_combo.addItem(f"{name} (0x{addr:02X})", addr)
+        self.enet_target_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.discover_enet_button = QPushButton("Discover")
+        self.discover_enet_button.setStyleSheet(button_style)
+        self.discover_enet_button.clicked.connect(self.on_discover_enet_clicked)
+        enet_layout.addWidget(enet_label)
+        enet_layout.addWidget(self.enet_host_input)
+        enet_layout.addWidget(self.enet_target_label)
+        enet_layout.addWidget(self.enet_target_combo)
+        enet_layout.addWidget(self.discover_enet_button)
+        port_layout.addWidget(self.enet_row)
+        self.enet_row.setVisible(False)
+
+        connect_row = QHBoxLayout()
         self.connect_button = QPushButton("Connect")
         self.connect_button.setStyleSheet(button_style)
-        self.connect_button.setToolTip("Connect to the ECU using the selected COM port")
+        self.connect_button.setToolTip("Connect to the ECU using the selected interface")
         self.connect_button.clicked.connect(self.on_connect_clicked)
-        port_layout.addWidget(port_label)
-        port_layout.addWidget(self.port_combo)
-        port_layout.addWidget(self.connect_button)
+        connect_row.addStretch()
+        connect_row.addWidget(self.connect_button)
+        connect_row.addStretch()
+        port_layout.addLayout(connect_row)
+
         home_layout.addWidget(port_group)
 
         # ECU Info Display
@@ -328,7 +379,7 @@ class RFTXMainWindow(QMainWindow):
             <p>RFTX TUNING is a free tool for flashing BMW ECUs. Follow these steps to use the software safely and effectively.</p>
             <h3 style='color: #00BFFF;'>Requirements</h3>
             <ul>
-                <li><b>Hardware</b>: K+DCAN cable, BMW vehicle with supported ECU (e.g., MSD80, MEVD17.2), stable 12V+ power supply.</li>
+                <li><b>Hardware</b>: K+DCAN cable, ENET cable, or ENET CAN tunnel adapter; BMW vehicle with supported ECU (e.g., MSD80, MEVD17.2), stable 12V+ power supply.</li>
                 <li><b>Files</b>: Valid .bin tune files in a <code>tunes/</code> directory. Optional: <code>tune_info.json</code> for tune matching.</li>
             </ul>
             <h3 style='color: #00BFFF;'>Step-by-Step Guide</h3>
@@ -336,7 +387,8 @@ class RFTXMainWindow(QMainWindow):
                 <li><b>Connect to ECU</b>:
                     <ul>
                         <li>Go to the <b>Home</b> tab.</li>
-                        <li>Select your COM port (connected to the K+DCAN cable).</li>
+                        <li>Select your interface: <b>K+DCAN</b> (COM port), <b>ENET</b> (gateway IP, typically 169.254.x.x), or <b>ENET CAN Tunnel</b>.</li>
+                        <li>For ENET, use <b>Discover</b> to find the gateway, then select the target ECU (e.g., DME).</li>
                         <li>Click <b>Connect</b>. Ensure the vehicle’s battery is stable.</li>
                         <li>ECU information (VIN, ECU ID, etc.) will appear.</li>
                     </ul>
@@ -449,15 +501,65 @@ class RFTXMainWindow(QMainWindow):
         time.sleep(2)  # Simulate initialization
         splash.close()
 
+    def on_interface_changed(self):
+        """Toggle connection settings based on selected interface."""
+        interface = self.interface_combo.currentData()
+        is_kdcan = interface == BMWFlasher.INTERFACE_KDCAN
+        is_enet = interface in (BMWFlasher.INTERFACE_ENET, BMWFlasher.INTERFACE_ENET_CAN)
+        self.kdcan_row.setVisible(is_kdcan)
+        self.enet_row.setVisible(is_enet)
+        self.enet_target_combo.setVisible(interface == BMWFlasher.INTERFACE_ENET)
+        self.enet_target_label.setVisible(interface == BMWFlasher.INTERFACE_ENET)
+
+    def on_discover_enet_clicked(self):
+        """Scan link-local network for BMW ENET gateways."""
+        self.discover_enet_button.setEnabled(False)
+        self.status_label.setText("Scanning for ENET gateways...")
+        QApplication.processEvents()
+        hosts = self.flasher.find_enet_hosts()
+        self.discover_enet_button.setEnabled(True)
+        self.status_label.setText("")
+        if hosts:
+            self.enet_host_input.setText(hosts[0])
+            QMessageBox.information(
+                self,
+                "ENET Discovery",
+                "Found ENET gateway(s):\n" + "\n".join(hosts),
+            )
+        else:
+            QMessageBox.warning(
+                self,
+                "ENET Discovery",
+                "No ENET gateways found. Ensure the ENET cable is connected and ignition is on.",
+            )
+
     def on_connect_clicked(self):
         if self.thread and self.thread.isRunning():
             QMessageBox.warning(self, "Error", "Another operation is in progress")
             return
-        port = self.port_combo.currentText()
-        if not port:
-            QMessageBox.warning(self, "Error", "Please select a COM port")
-            return
-        self.thread = FlasherThread(self.flasher, "connect", port=port)
+
+        interface = self.interface_combo.currentData()
+        connect_kwargs = {"interface": interface}
+
+        if interface == BMWFlasher.INTERFACE_KDCAN:
+            port = self.port_combo.currentText()
+            if not port:
+                QMessageBox.warning(self, "Error", "Please select a COM port")
+                return
+            connect_kwargs["port"] = port
+        else:
+            enet_host = self.enet_host_input.text().strip()
+            if not enet_host:
+                QMessageBox.warning(self, "Error", "Please enter the ENET gateway IP address")
+                return
+            connect_kwargs["enet_host"] = enet_host
+            if interface == BMWFlasher.INTERFACE_ENET:
+                connect_kwargs["enet_target"] = self.enet_target_combo.currentData()
+            else:
+                connect_kwargs["port"] = enet_host
+
+        self.flasher.interface = interface
+        self.thread = FlasherThread(self.flasher, "connect", **connect_kwargs)
         self.thread.finished.connect(self.on_connect_finished)
         self.thread.status.connect(self.status_label.setText)
         self.connect_button.setEnabled(False)

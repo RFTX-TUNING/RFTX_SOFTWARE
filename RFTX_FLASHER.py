@@ -14,6 +14,7 @@ from typing import List, Dict, Optional, Callable, Any
 # For K+DCAN communication
 import serial
 import serial.tools.list_ports
+import socket
 
 # GUI imports
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
@@ -51,6 +52,24 @@ logger.addHandler(console_handler)
 # CAN IDs
 CAN_ID_REQUEST = 0x6F1  # Diagnostic request ID
 CAN_ID_RESPONSE = 0x6F9  # Diagnostic response ID
+
+# ENET / HSFZ (High-Speed-Fahrzeug-Zugang) constants
+HSFZ_PORT = 6801
+HSFZ_CONTROL_DIAGNOSTIC = 0x0001
+HSFZ_CONTROL_ALIVE_CHECK = 0x0012
+HSFZ_SOURCE_TESTER = 0xF4
+HSFZ_DEFAULT_HOST = "169.254.5.77"
+HSFZ_LINK_LOCAL_PREFIX = "169.254"
+
+# Common BMW ECU target addresses for HSFZ routing to CAN-bus ECUs
+HSFZ_ECU_TARGETS = {
+    "DME (Engine)": 0x12,
+    "ZGW (Gateway)": 0x10,
+    "FEM": 0x40,
+    "ICM": 0x30,
+    "EGS (Transmission)": 0x18,
+    "DSC": 0x29,
+}
 
 # Protocol service IDs
 # KWP2000 service IDs
@@ -222,11 +241,341 @@ DEFAULT_MEMORY_MAP = {
     "erase_required": True
 }
 
+class SerialCANTransport:
+    """Raw CAN frame transport over a K+DCAN serial adapter."""
+
+    def __init__(self, port: serial.Serial):
+        self.port = port
+
+    def send_can_frame(self, can_id: int, data: bytes) -> None:
+        can_frame = struct.pack(">I", can_id) + bytes([len(data)]) + data
+        self.port.write(can_frame)
+        self.port.flush()
+
+    def receive_can_frame(self, expected_id: int = None, timeout: float = None) -> Optional[bytes]:
+        if timeout is None:
+            timeout = self.port.timeout
+
+        original_timeout = self.port.timeout
+        self.port.timeout = timeout
+
+        try:
+            header = self.port.read(5)
+            if len(header) != 5:
+                logger.error("Timeout waiting for CAN frame header")
+                return None
+
+            can_id = struct.unpack(">I", header[:4])[0]
+            dlc = header[4]
+
+            if expected_id is not None and can_id != expected_id:
+                logger.warning(f"Received unexpected CAN ID: 0x{can_id:X}, expected: 0x{expected_id:X}")
+                return None
+
+            data = self.port.read(dlc)
+            if len(data) != dlc:
+                logger.error(f"Timeout waiting for CAN data, expected {dlc} bytes")
+                return None
+
+            return data
+
+        finally:
+            self.port.timeout = original_timeout
+
+    def close(self) -> None:
+        if self.port.is_open:
+            self.port.close()
+
+
+class ENETCANTransport:
+    """Raw CAN frame transport over TCP (ENET CAN bridge / tunnel devices)."""
+
+    def __init__(self, host: str, port: int = 6802, timeout: float = 5.0):
+        self.host = host
+        self.port = port
+        self.timeout = timeout
+        self.socket: Optional[socket.socket] = None
+
+    def connect(self) -> bool:
+        try:
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            self.socket.settimeout(self.timeout)
+            self.socket.connect((self.host, self.port))
+            logger.info(f"Connected to ENET CAN bridge at {self.host}:{self.port}")
+            return True
+        except OSError as e:
+            logger.error(f"Failed to connect to ENET CAN bridge at {self.host}:{self.port}: {e}")
+            self.close()
+            return False
+
+    def _recv_exact(self, size: int, timeout: float = None) -> Optional[bytes]:
+        if not self.socket:
+            return None
+        if timeout is not None:
+            self.socket.settimeout(timeout)
+        data = bytearray()
+        while len(data) < size:
+            chunk = self.socket.recv(size - len(data))
+            if not chunk:
+                return None
+            data.extend(chunk)
+        return bytes(data)
+
+    def send_can_frame(self, can_id: int, data: bytes) -> None:
+        if not self.socket:
+            raise ConnectionError("ENET CAN transport not connected")
+        can_frame = struct.pack(">I", can_id) + bytes([len(data)]) + data
+        self.socket.sendall(can_frame)
+
+    def receive_can_frame(self, expected_id: int = None, timeout: float = None) -> Optional[bytes]:
+        if not self.socket:
+            return None
+
+        header = self._recv_exact(5, timeout)
+        if not header:
+            logger.error("Timeout waiting for CAN frame header over ENET")
+            return None
+
+        can_id = struct.unpack(">I", header[:4])[0]
+        dlc = header[4]
+
+        if expected_id is not None and can_id != expected_id:
+            logger.warning(f"Received unexpected CAN ID: 0x{can_id:X}, expected: 0x{expected_id:X}")
+            return None
+
+        data = self._recv_exact(dlc, timeout)
+        if not data:
+            logger.error(f"Timeout waiting for CAN data over ENET, expected {dlc} bytes")
+            return None
+
+        return data
+
+    def close(self) -> None:
+        if self.socket:
+            try:
+                self.socket.close()
+            except OSError:
+                pass
+            self.socket = None
+
+
+class HSFZHandler:
+    """HSFZ diagnostic transport over BMW ENET cable (TCP port 6801).
+
+    Routes UDS/KWP diagnostic messages to CAN-bus ECUs via the vehicle gateway.
+    """
+
+    def __init__(
+        self,
+        host: str,
+        port: int = HSFZ_PORT,
+        source: int = HSFZ_SOURCE_TESTER,
+        target: int = HSFZ_ECU_TARGETS["DME (Engine)"],
+        timeout: float = 5.0,
+    ):
+        self.host = host
+        self.port = port
+        self.source = source
+        self.target = target
+        self.timeout = timeout
+        self.socket: Optional[socket.socket] = None
+        self._recv_buffer = b""
+
+    def connect(self) -> bool:
+        try:
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            self.socket.settimeout(self.timeout)
+            self.socket.connect((self.host, self.port))
+            logger.info(f"Connected to ENET gateway at {self.host}:{self.port}")
+            return True
+        except OSError as e:
+            logger.error(f"Failed to connect to ENET gateway at {self.host}:{self.port}: {e}")
+            self.close()
+            return False
+
+    def _build_packet(self, payload: bytes, control: int = HSFZ_CONTROL_DIAGNOSTIC) -> bytes:
+        length = len(payload) + 2
+        return (
+            struct.pack(">I", length)
+            + struct.pack(">H", control)
+            + bytes([self.source, self.target])
+            + payload
+        )
+
+    def _recv_exact(self, size: int, timeout: float = None) -> Optional[bytes]:
+        if not self.socket:
+            return None
+        if timeout is not None:
+            self.socket.settimeout(timeout)
+
+        while len(self._recv_buffer) < size:
+            try:
+                chunk = self.socket.recv(max(4096, size - len(self._recv_buffer)))
+            except socket.timeout:
+                return None
+            if not chunk:
+                return None
+            self._recv_buffer += chunk
+
+        result = self._recv_buffer[:size]
+        self._recv_buffer = self._recv_buffer[size:]
+        return result
+
+    def _receive_packet(self, timeout: float = None) -> Optional[Tuple[int, bytes]]:
+        if timeout is None:
+            timeout = self.timeout
+
+        header = self._recv_exact(4, timeout)
+        if not header:
+            return None
+
+        length = struct.unpack(">I", header)[0]
+        remainder = self._recv_exact(length + 2, timeout)
+        if not remainder:
+            return None
+
+        packet = header + remainder
+        control = struct.unpack(">H", packet[4:6])[0]
+
+        if control == HSFZ_CONTROL_DIAGNOSTIC and len(packet) >= 8:
+            return control, packet[8:]
+
+        if control == HSFZ_CONTROL_DIAGNOSTIC:
+            return control, b""
+
+        logger.warning(f"Received HSFZ control word 0x{control:04X}, expected diagnostic response")
+        return control, packet[6:]
+
+    def receive(self) -> Optional[bytes]:
+        """Receive a diagnostic response without sending."""
+        result = self._receive_packet()
+        if not result:
+            return None
+        control, payload = result
+        if control == HSFZ_CONTROL_DIAGNOSTIC:
+            return payload
+        return None
+
+    def send(self, data: bytes) -> Optional[bytes]:
+        if not self.socket:
+            logger.error("ENET/HSFZ transport not connected")
+            return None
+
+        try:
+            self.socket.sendall(self._build_packet(data))
+
+            while True:
+                result = self._receive_packet()
+                if not result:
+                    logger.error("No HSFZ response received")
+                    return None
+
+                control, payload = result
+                if control == HSFZ_CONTROL_DIAGNOSTIC:
+                    return payload
+
+        except OSError as e:
+            logger.error(f"Error during ENET/HSFZ communication: {e}")
+            return None
+
+    def alive_check(self) -> bool:
+        """Send HSFZ alive check to verify gateway connectivity."""
+        if not self.socket:
+            return False
+        try:
+            packet = (
+                struct.pack(">I", 2)
+                + struct.pack(">H", HSFZ_CONTROL_ALIVE_CHECK)
+                + bytes([self.source, self.target])
+            )
+            self.socket.sendall(packet)
+            result = self._receive_packet(timeout=2.0)
+            return result is not None
+        except OSError:
+            return False
+
+    def close(self) -> None:
+        if self.socket:
+            try:
+                self.socket.close()
+            except OSError:
+                pass
+            self.socket = None
+        self._recv_buffer = b""
+
+
+def _get_link_local_ips() -> List[str]:
+    """Return local IPv4 addresses on the 169.254 link-local range."""
+    addresses = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip.startswith(HSFZ_LINK_LOCAL_PREFIX + "."):
+                addresses.append(ip)
+    except OSError:
+        pass
+
+    if not addresses:
+        try:
+            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            probe.connect((HSFZ_DEFAULT_HOST, HSFZ_PORT))
+            ip = probe.getsockname()[0]
+            probe.close()
+            if ip.startswith(HSFZ_LINK_LOCAL_PREFIX + "."):
+                addresses.append(ip)
+        except OSError:
+            pass
+
+    return addresses
+
+
+def discover_enet_hosts(port: int = HSFZ_PORT, timeout: float = 0.4) -> List[str]:
+    """Discover BMW ENET gateways on the link-local network (port 6801)."""
+    candidates = {HSFZ_DEFAULT_HOST, "169.254.1.1"}
+
+    for local_ip in _get_link_local_ips():
+        octets = local_ip.split(".")
+        subnet = ".".join(octets[:3])
+        for host_octet in (1, 77, 119, 120, 254):
+            candidates.add(f"{subnet}.{host_octet}")
+
+    found = []
+
+    def probe_host(host: str) -> None:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(timeout)
+        try:
+            sock.connect((host, port))
+            found.append(host)
+        except OSError:
+            pass
+        finally:
+            sock.close()
+
+    threads = []
+    for host in sorted(candidates):
+        thread = threading.Thread(target=probe_host, args=(host,), daemon=True)
+        threads.append(thread)
+        thread.start()
+
+    for thread in threads:
+        thread.join(timeout + 0.5)
+
+    return sorted(set(found))
+
+
 class ISOTPHandler:
     """Handles ISO-TP (ISO 15765-2) protocol for CAN communication."""
-    
-    def __init__(self, port: serial.Serial, tx_id: int = CAN_ID_REQUEST, rx_id: int = CAN_ID_RESPONSE):
-        self.port = port
+
+    def __init__(
+        self,
+        transport: Union[SerialCANTransport, ENETCANTransport],
+        tx_id: int = CAN_ID_REQUEST,
+        rx_id: int = CAN_ID_RESPONSE,
+    ):
+        self.transport = transport
         self.tx_id = tx_id
         self.rx_id = rx_id
         self.timeout = 5.0  # Default timeout in seconds
@@ -372,57 +721,42 @@ class ISOTPHandler:
             return None
     
     def _send_can_frame(self, can_id: int, data: bytes) -> None:
-        """Send a CAN frame through the serial port."""
-        # Format: [CAN ID (4 bytes), DLC (1 byte), data (up to 8 bytes)]
-        can_frame = struct.pack(">I", can_id) + bytes([len(data)]) + data
-        self.port.write(can_frame)
-        self.port.flush()
-        
+        """Send a CAN frame through the transport layer."""
+        self.transport.send_can_frame(can_id, data)
+
     def _receive_can_frame(self, expected_id: int = None, timeout: float = None) -> Optional[bytes]:
-        """Receive a CAN frame from the serial port."""
+        """Receive a CAN frame from the transport layer."""
         if timeout is None:
             timeout = self.timeout
-            
-        # Save original timeout
-        original_timeout = self.port.timeout
-        self.port.timeout = timeout
-        
-        try:
-            # Read CAN ID and DLC
-            header = self.port.read(5)
-            if len(header) != 5:
-                logger.error("Timeout waiting for CAN frame header")
-                return None
-                
-            # Extract CAN ID and DLC
-            can_id = struct.unpack(">I", header[:4])[0]
-            dlc = header[4]
-            
-            # Check if this is the expected ID
-            if expected_id is not None and can_id != expected_id:
-                logger.warning(f"Received unexpected CAN ID: 0x{can_id:X}, expected: 0x{expected_id:X}")
-                return None
-                
-            # Read data
-            data = self.port.read(dlc)
-            if len(data) != dlc:
-                logger.error(f"Timeout waiting for CAN data, expected {dlc} bytes")
-                return None
-                
-            return data
-            
-        finally:
-            # Restore original timeout
-            self.port.timeout = original_timeout
+        return self.transport.receive_can_frame(expected_id, timeout)
 
 
 class BMWFlasher:
     """Main class for BMW ECU flashing operations."""
-    
-    def __init__(self, port_name: str = None):
+
+    INTERFACE_KDCAN = "k+dcan"
+    INTERFACE_ENET = "enet"
+    INTERFACE_ENET_CAN = "enet_can"
+
+    def __init__(
+        self,
+        port_name: str = None,
+        interface: str = INTERFACE_KDCAN,
+        enet_host: str = None,
+        enet_port: int = HSFZ_PORT,
+        enet_can_port: int = 6802,
+        enet_target: int = HSFZ_ECU_TARGETS["DME (Engine)"],
+    ):
         self.port_name = port_name
+        self.interface = interface
+        self.enet_host = enet_host or HSFZ_DEFAULT_HOST
+        self.enet_port = enet_port
+        self.enet_can_port = enet_can_port
+        self.enet_target = enet_target
         self.port = None
-        self.isotp = None
+        self.can_transport = None
+        self.hsfz = None
+        self.diag_link = None
         self.connected = False
         self.protocol = None
         self.security_level = 0
@@ -446,54 +780,146 @@ class BMWFlasher:
             if "USB" in port.description or "CH340" in port.description or "FTDI" in port.description:
                 ports.append(port.device)
         return ports
-    
-    def connect(self, port_name: str = None) -> bool:
-        """Connect to the ECU via the specified port."""
+
+    def find_enet_hosts(self) -> List[str]:
+        """Discover BMW ENET gateways on the link-local network."""
+        return discover_enet_hosts(port=self.enet_port)
+
+    def connect(
+        self,
+        port_name: str = None,
+        interface: str = None,
+        enet_host: str = None,
+        enet_target: int = None,
+    ) -> bool:
+        """Connect to the ECU via K+DCAN serial or ENET cable."""
+        if interface:
+            self.interface = interface
+        if enet_host:
+            self.enet_host = enet_host
+        if enet_target is not None:
+            self.enet_target = enet_target
+
+        if self.interface == self.INTERFACE_ENET:
+            return self._connect_enet()
+        if self.interface == self.INTERFACE_ENET_CAN:
+            return self._connect_enet_can(port_name)
+        return self._connect_kdcan(port_name)
+
+    def _connect_kdcan(self, port_name: str = None) -> bool:
+        """Connect via K+DCAN serial adapter using ISO-TP over CAN."""
         if port_name:
             self.port_name = port_name
-            
+
         if not self.port_name:
             available_ports = self.find_available_ports()
             if not available_ports:
                 logger.error("No suitable COM ports found")
                 return False
             self.port_name = available_ports[0]
-            
+
         try:
-            # Open serial port
             self.port = serial.Serial(
                 port=self.port_name,
-                baudrate=500000,  # 500kbps for CAN
+                baudrate=500000,
                 bytesize=serial.EIGHTBITS,
                 parity=serial.PARITY_NONE,
                 stopbits=serial.STOPBITS_ONE,
-                timeout=1.0
+                timeout=1.0,
             )
-            
-            # Initialize ISO-TP handler
-            self.isotp = ISOTPHandler(self.port)
-            
-            # Try to establish communication
+
+            self.can_transport = SerialCANTransport(self.port)
+            self.diag_link = ISOTPHandler(self.can_transport)
+
             if not self._initialize_communication():
-                self.port.close()
-                self.port = None
-                self.isotp = None
+                self._cleanup_connection()
                 return False
-                
-            # Start watchdog timer
+
             self._start_watchdog()
-            
             self.connected = True
-            logger.info(f"Connected to ECU via {self.port_name}")
+            logger.info(f"Connected to ECU via K+DCAN on {self.port_name}")
             return True
-            
+
         except Exception as e:
-            logger.error(f"Error connecting to ECU: {str(e)}")
-            if self.port and self.port.is_open:
-                self.port.close()
-            self.port = None
-            self.isotp = None
+            logger.error(f"Error connecting to ECU via K+DCAN: {str(e)}")
+            self._cleanup_connection()
             return False
+
+    def _connect_enet(self) -> bool:
+        """Connect via BMW ENET cable using HSFZ (routes diagnostics to CAN-bus ECUs)."""
+        try:
+            self.hsfz = HSFZHandler(
+                host=self.enet_host,
+                port=self.enet_port,
+                target=self.enet_target,
+            )
+            if not self.hsfz.connect():
+                self._cleanup_connection()
+                return False
+
+            self.diag_link = self.hsfz
+
+            if not self._initialize_communication():
+                self._cleanup_connection()
+                return False
+
+            self._start_watchdog()
+            self.connected = True
+            logger.info(
+                f"Connected to ECU via ENET at {self.enet_host}:{self.enet_port} "
+                f"(target 0x{self.enet_target:02X})"
+            )
+            return True
+
+        except Exception as e:
+            logger.error(f"Error connecting to ECU via ENET: {str(e)}")
+            self._cleanup_connection()
+            return False
+
+    def _connect_enet_can(self, port_name: str = None) -> bool:
+        """Connect via ENET CAN tunnel using ISO-TP over TCP (raw CAN framing)."""
+        if port_name:
+            self.enet_host = port_name
+
+        try:
+            self.can_transport = ENETCANTransport(
+                host=self.enet_host,
+                port=self.enet_can_port,
+            )
+            if not self.can_transport.connect():
+                self._cleanup_connection()
+                return False
+
+            self.diag_link = ISOTPHandler(self.can_transport)
+
+            if not self._initialize_communication():
+                self._cleanup_connection()
+                return False
+
+            self._start_watchdog()
+            self.connected = True
+            logger.info(
+                f"Connected to ECU via ENET CAN tunnel at {self.enet_host}:{self.enet_can_port}"
+            )
+            return True
+
+        except Exception as e:
+            logger.error(f"Error connecting to ECU via ENET CAN tunnel: {str(e)}")
+            self._cleanup_connection()
+            return False
+
+    def _cleanup_connection(self) -> None:
+        if self.hsfz:
+            self.hsfz.close()
+        if self.can_transport:
+            self.can_transport.close()
+        elif self.port and self.port.is_open:
+            self.port.close()
+        self.port = None
+        self.can_transport = None
+        self.hsfz = None
+        self.diag_link = None
+        self.connected = False
     
     def _initialize_communication(self) -> bool:
         """Initialize communication with the ECU and determine protocol."""
@@ -544,31 +970,35 @@ class BMWFlasher:
     
     def _send_uds_command(self, service_id: int, data: List[int]) -> Optional[bytes]:
         """Send a UDS command to the ECU and return the response."""
-        if not self.port or not self.isotp:
+        if not self.diag_link:
             logger.error("Not connected to ECU")
             return None
-            
+
         # Update last activity time
         self.last_activity = time.time()
-        
+
         # Format UDS message
         message = bytes([service_id]) + bytes(data)
-        
+
         try:
-            # Send via ISO-TP
-            response = self.isotp.send(message)
-            
+            # Send via diagnostic transport (ISO-TP or HSFZ/ENET)
+            response = self.diag_link.send(message)
+
             # Handle negative response
             if response and len(response) >= 3 and response[0] == NEGATIVE_RESPONSE and response[1] == service_id:
                 nrc = response[2]
-                
+
                 # Handle response pending
                 if nrc == NRC_RESPONSE_PENDING:
-                    # Wait for the actual response
                     pending_count = 0
-                    while pending_count < 10:  # Limit to 10 retries
+                    while pending_count < 10:
                         time.sleep(0.1)
-                        response = self.isotp._receive_isotp()
+                        if hasattr(self.diag_link, '_receive_isotp'):
+                            response = self.diag_link._receive_isotp()
+                        elif hasattr(self.diag_link, 'receive'):
+                            response = self.diag_link.receive()
+                        else:
+                            break
                         if not response:
                             break
                         if response[0] != NEGATIVE_RESPONSE or response[2] != NRC_RESPONSE_PENDING:
@@ -576,28 +1006,27 @@ class BMWFlasher:
                         pending_count += 1
                 else:
                     logger.warning(f"Negative response for service 0x{service_id:02X}: NRC=0x{nrc:02X}")
-            
+
             return response
-            
+
         except Exception as e:
             logger.error(f"Error sending UDS command: {str(e)}")
             return None
-    
+
     def _send_kwp_command(self, service_id: int, data: List[int]) -> Optional[bytes]:
         """Send a KWP2000 command to the ECU and return the response."""
-        if not self.port or not self.isotp:
+        if not self.diag_link:
             logger.error("Not connected to ECU")
             return None
-            
+
         # Update last activity time
         self.last_activity = time.time()
-        
+
         # Format KWP2000 message
         message = bytes([service_id]) + bytes(data)
-        
+
         try:
-            # Send via ISO-TP
-            response = self.isotp.send(message)
+            response = self.diag_link.send(message)
             
             # Handle negative response
             if response and len(response) >= 3 and response[0] == NEGATIVE_RESPONSE and response[1] == service_id:
@@ -667,23 +1096,19 @@ class BMWFlasher:
         if self.watchdog_timer:
             self.watchdog_timer.cancel()
             self.watchdog_timer = None
-            
-        if self.port and self.port.is_open:
+
+        if self.diag_link:
             # Return to default session if needed
             if self.session_type != SESSION_DEFAULT:
                 try:
                     if self.protocol == "UDS":
                         self._send_uds_command(UDS_DIAGNOSTIC_SESSION_CONTROL, [SESSION_DEFAULT])
                     else:
-                        self._send_kwp_command(KWP_START_DIAGNOSTIC_SESSION, [0x81])  # Default for BMW
-                except:
+                        self._send_kwp_command(KWP_START_DIAGNOSTIC_SESSION, [0x81])
+                except Exception:
                     pass
-                    
-            self.port.close()
-            
-        self.port = None
-        self.isotp = None
-        self.connected = False
+
+        self._cleanup_connection()
         self.security_level = 0
         self.session_type = SESSION_DEFAULT
         logger.info("Disconnected from ECU")
@@ -1509,7 +1934,14 @@ def main():
     """Main function for command-line usage."""
     import argparse
     parser = argparse.ArgumentParser(description='BMW ECU Flasher Tool')
-    parser.add_argument('--port', help='COM port to use')
+    parser.add_argument('--port', help='COM port (K+DCAN) or ENET host IP (ENET CAN tunnel)')
+    parser.add_argument('--interface', choices=['k+dcan', 'enet', 'enet_can'],
+                        default='k+dcan', help='Communication interface (default: k+dcan)')
+    parser.add_argument('--enet-host', default=HSFZ_DEFAULT_HOST,
+                        help=f'ENET gateway IP address (default: {HSFZ_DEFAULT_HOST})')
+    parser.add_argument('--enet-target', type=lambda x: int(x, 0), default=HSFZ_ECU_TARGETS["DME (Engine)"],
+                        help='HSFZ target ECU address in hex (default: 0x12 for DME)')
+    parser.add_argument('--discover-enet', action='store_true', help='Discover ENET gateways and exit')
     parser.add_argument('--info', action='store_true', help='Read ECU information')
     parser.add_argument('--backup', help='Backup ECU to specified file')
     parser.add_argument('--flash', help='Flash ECU with specified file')
@@ -1530,11 +1962,35 @@ def main():
         ]
     )
     
-    flasher = BMWFlasher(args.port)
-    
+    flasher = BMWFlasher(
+        port_name=args.port,
+        interface=args.interface,
+        enet_host=args.enet_host,
+        enet_target=args.enet_target,
+    )
+
+    if args.discover_enet:
+        hosts = flasher.find_enet_hosts()
+        if hosts:
+            print("Discovered ENET gateways:")
+            for host in hosts:
+                print(f"  {host}:{HSFZ_PORT}")
+        else:
+            print("No ENET gateways found on link-local network")
+        return 0
+
     try:
         # Connect to ECU
-        if not flasher.connect():
+        connect_kwargs = {}
+        if args.interface == 'k+dcan':
+            connect_kwargs['port_name'] = args.port
+        elif args.interface == 'enet':
+            connect_kwargs['enet_host'] = args.enet_host or args.port
+            connect_kwargs['enet_target'] = args.enet_target
+        elif args.interface == 'enet_can':
+            connect_kwargs['port_name'] = args.enet_host if not args.port else args.port
+
+        if not flasher.connect(**connect_kwargs):
             logger.error("Failed to connect to ECU")
             return 1
             
