@@ -49,9 +49,6 @@ console_handler.setFormatter(formatter)
 logger.addHandler(console_handler)
 
 # BMW ECU communication constants
-# DoIP (Diagnostics over IP) constants
-DOIP_UDP_PORT = 13400
-DOIP_TCP_PORT = 50160
 # CAN IDs
 CAN_ID_REQUEST = 0x6F1  # Diagnostic request ID
 CAN_ID_RESPONSE = 0x6F9  # Diagnostic response ID
@@ -63,6 +60,10 @@ HSFZ_CONTROL_ALIVE_CHECK = 0x0012
 HSFZ_SOURCE_TESTER = 0xF4
 HSFZ_DEFAULT_HOST = "169.254.5.77"
 HSFZ_LINK_LOCAL_PREFIX = "169.254"
+
+# DoIP (Diagnostics over IP) constants
+DOIP_UDP_PORT = 13400
+DOIP_TCP_PORT = 50160
 
 # Common BMW ECU target addresses for HSFZ routing to CAN-bus ECUs
 HSFZ_ECU_TARGETS = {
@@ -925,7 +926,7 @@ class BMWFlasher:
         enet_host: str = None,
         enet_target: int = None,
     ) -> bool:
-        """Connect to the ECU via K+DCAN serial or ENET cable."""
+        """Connect to the ECU via K+DCAN serial, ENET cable, or DoIP."""
         if interface:
             self.interface = interface
         if enet_host:
@@ -1043,39 +1044,7 @@ class BMWFlasher:
             self._cleanup_connection()
             return False
 
-    def _cleanup_connection(self) -> None:
-        if self.hsfz:
-            self.hsfz.close()
-        if self.can_transport:
-            self.can_transport.close()
-        elif self.port and self.port.is_open:
-            self.port.close()
-        self.port = None
-        self.can_transport = None
-        self.hsfz = None
-        self.diag_link = None
-        self.connected = False
-    
-    def _initialize_communication(self) -> bool:
-        """Initialize communication with the ECU and determine protocol."""
-        # Try UDS first
-        logger.info("Trying UDS protocol...")
-        if self._try_uds_communication():
-            self.protocol = "UDS"
-            logger.info("UDS protocol detected")
-            return True
-            
-        # Try KWP2000
-        logger.info("Trying KWP2000 protocol...")
-        if self._try_kwp_communication():
-            self.protocol = "KWP2000"
-            logger.info("KWP2000 protocol detected")
-            return True
-            
-        logger.error("Failed to establish communication with ECU")
-        return False
-
-def _connect_doip(self) -> bool:
+    def _connect_doip(self) -> bool:
         """Discover vehicle via UDP broadcast and connect via TCP on port 50160."""
         # 1. Send UDP Broadcast Discovery
         logger.info("Starting DoIP UDP discovery on port 13400...")
@@ -1105,6 +1074,41 @@ def _connect_doip(self) -> bool:
             logger.error(f"Error connecting to ECU via DoIP: {str(e)}")
             self._cleanup_connection()
             return False
+
+    def _cleanup_connection(self) -> None:
+        if self.hsfz:
+            self.hsfz.close()
+        if self.can_transport:
+            self.can_transport.close()
+        elif self.port and self.port.is_open:
+            self.port.close()
+        if hasattr(self.diag_link, 'close'):
+            self.diag_link.close()
+            
+        self.port = None
+        self.can_transport = None
+        self.hsfz = None
+        self.diag_link = None
+        self.connected = False
+    
+    def _initialize_communication(self) -> bool:
+        """Initialize communication with the ECU and determine protocol."""
+        # Try UDS first
+        logger.info("Trying UDS protocol...")
+        if self._try_uds_communication():
+            self.protocol = "UDS"
+            logger.info("UDS protocol detected")
+            return True
+            
+        # Try KWP2000
+        logger.info("Trying KWP2000 protocol...")
+        if self._try_kwp_communication():
+            self.protocol = "KWP2000"
+            logger.info("KWP2000 protocol detected")
+            return True
+            
+        logger.error("Failed to establish communication with ECU")
+        return False
     
     def _try_uds_communication(self) -> bool:
         """Try to communicate using UDS protocol."""
@@ -1147,7 +1151,7 @@ def _connect_doip(self) -> bool:
         message = bytes([service_id]) + bytes(data)
 
         try:
-            # Send via diagnostic transport (ISO-TP or HSFZ/ENET)
+            # Send via diagnostic transport
             response = self.diag_link.send(message)
 
             # Handle negative response
@@ -2096,12 +2100,13 @@ def _connect_doip(self) -> bool:
                 
         # Default case
         return {"value": data.hex(), "unit": "hex"}
+
 def main():
     """Main function for command-line usage."""
     import argparse
     parser = argparse.ArgumentParser(description='BMW ECU Flasher Tool')
     parser.add_argument('--port', help='COM port (K+DCAN) or ENET host IP (ENET CAN tunnel)')
-    parser.add_argument('--interface', choices=['k+dcan', 'enet', 'enet_can'],
+    parser.add_argument('--interface', choices=['k+dcan', 'enet', 'enet_can', 'doip'],
                         default='k+dcan', help='Communication interface (default: k+dcan)')
     parser.add_argument('--enet-host', default=HSFZ_DEFAULT_HOST,
                         help=f'ENET gateway IP address (default: {HSFZ_DEFAULT_HOST})')
@@ -2115,7 +2120,7 @@ def main():
     parser.add_argument('--clear-dtcs', action='store_true', help='Clear DTCs')
     parser.add_argument('--live-data', action='store_true', help='Read live data')
     parser.add_argument('--reset', action='store_true', help='Reset ECU')
-    parser.add_argument('--interface', choices=['k+dcan', 'enet', 'enet_can', 'doip'], default='k+dcan', help='Communication interface (default: k+dcan)')
+    
     args = parser.parse_args()
     
     # Configure logging
@@ -2155,6 +2160,9 @@ def main():
             connect_kwargs['enet_target'] = args.enet_target
         elif args.interface == 'enet_can':
             connect_kwargs['port_name'] = args.enet_host if not args.port else args.port
+        elif args.interface == 'doip':
+            # DoIP discovery handles host IP automatically if not provided
+            pass
 
         if not flasher.connect(**connect_kwargs):
             logger.error("Failed to connect to ECU")
@@ -2230,8 +2238,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-
-
-
