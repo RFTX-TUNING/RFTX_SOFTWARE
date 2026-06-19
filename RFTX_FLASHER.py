@@ -49,6 +49,9 @@ console_handler.setFormatter(formatter)
 logger.addHandler(console_handler)
 
 # BMW ECU communication constants
+# DoIP (Diagnostics over IP) constants
+DOIP_UDP_PORT = 13400
+DOIP_TCP_PORT = 50160
 # CAN IDs
 CAN_ID_REQUEST = 0x6F1  # Diagnostic request ID
 CAN_ID_RESPONSE = 0x6F9  # Diagnostic response ID
@@ -506,6 +509,106 @@ class HSFZHandler:
         self._recv_buffer = b""
 
 
+class DoIPHandler:
+    """Handles DoIP (Diagnostics over IP) TCP connection and routing on port 50160."""
+
+    def __init__(self, host: str, port: int = DOIP_TCP_PORT, source: int = 0x0E80, target: int = 0x1000, timeout: float = 5.0):
+        self.host = host
+        self.port = port
+        self.source = source
+        self.target = target
+        self.timeout = timeout
+        self.socket: Optional[socket.socket] = None
+
+    def connect(self) -> bool:
+        try:
+            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            self.socket.settimeout(self.timeout)
+            
+            # Open TCP socket to the discovered IP on port 50160
+            self.socket.connect((self.host, self.port))
+            logger.info(f"Opened TCP socket to DoIP target at {self.host}:{self.port}")
+            
+            # Send DoIP Routing Activation Request
+            # Required by standard DoIP before it will accept diagnostic messages
+            activation_payload = self.source.to_bytes(2, 'big') + b'\x00\x00'
+            length = len(activation_payload).to_bytes(4, 'big')
+            req = b'\x02\xFD\x00\x05' + length + activation_payload
+            self.socket.sendall(req)
+            
+            # Wait for Routing Activation Response (Payload Type 0x0006)
+            resp = self._recv_exact(1024, timeout=2.0)
+            if resp and len(resp) >= 8 and resp[2:4] == b'\x00\x06':
+                logger.info("DoIP Routing Activation successful")
+                
+            return True
+        except OSError as e:
+            logger.error(f"Failed to connect to DoIP at {self.host}:{self.port}: {e}")
+            self.close()
+            return False
+
+    def send(self, data: bytes) -> Optional[bytes]:
+        if not self.socket:
+            return None
+
+        # Wrap payload in DoIP Diagnostic Message (Payload Type 0x8001)
+        payload = self.source.to_bytes(2, 'big') + self.target.to_bytes(2, 'big') + data
+        length = len(payload).to_bytes(4, 'big')
+        req = b'\x02\xFD\x80\x01' + length + payload
+
+        try:
+            self.socket.sendall(req)
+
+            while True:
+                # Read DoIP Header
+                header = self._recv_exact(8)
+                if not header:
+                    return None
+
+                payload_type = header[2:4]
+                msg_len = int.from_bytes(header[4:8], 'big')
+
+                resp_data = self._recv_exact(msg_len)
+                if not resp_data:
+                    return None
+
+                # Extract standard UDS/KWP payload from Diagnostic Message
+                if payload_type == b'\x80\x01':
+                    # Skip Source Addr (2) + Target Addr (2)
+                    return resp_data[4:]
+                # If it's a diagnostic ACK (0x8002), loop again for the actual response
+
+        except OSError as e:
+            logger.error(f"DoIP send/receive error: {e}")
+            return None
+
+    def _recv_exact(self, size: int, timeout: float = None) -> Optional[bytes]:
+        if timeout:
+            self.socket.settimeout(timeout)
+        data = bytearray()
+        while len(data) < size:
+            try:
+                # Use a larger buffer if reading the routing activation response, else strict sizing
+                read_size = 4096 if size == 1024 else size - len(data)
+                chunk = self.socket.recv(read_size)
+                if not chunk:
+                    return None
+                data.extend(chunk)
+                if size == 1024: break # Break early if it's a generic read
+            except socket.timeout:
+                return bytes(data) if data else None
+        return bytes(data)
+
+    def close(self) -> None:
+        if self.socket:
+            try:
+                self.socket.close()
+            except OSError:
+                pass
+            self.socket = None
+
+
 def _get_link_local_ips() -> List[str]:
     """Return local IPv4 addresses on the 169.254 link-local range."""
     addresses = []
@@ -564,6 +667,35 @@ def discover_enet_hosts(port: int = HSFZ_PORT, timeout: float = 0.4) -> List[str
         thread.join(timeout + 0.5)
 
     return sorted(set(found))
+
+
+def discover_doip_ip(timeout: float = 2.0) -> Optional[str]:
+    """Send UDP broadcast to Port 13400 to discover DoIP vehicle IP."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.settimeout(timeout)
+    
+    # DoIP Vehicle Identification Request:
+    # Protocol Version (0x02), Inverse (0xFD), Payload Type (0x0001), Length (0x00000000)
+    payload = bytes([0x02, 0xFD, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00])
+    
+    try:
+        sock.sendto(payload, ('255.255.255.255', DOIP_UDP_PORT))
+        logger.info(f"Sent DoIP discovery broadcast to 255.255.255.255:{DOIP_UDP_PORT}")
+        
+        while True:
+            data, addr = sock.recvfrom(1024)
+            # Check for DoIP Vehicle Identification Response (Payload Type 0x0004)
+            if len(data) >= 8 and data[2:4] == b'\x00\x04':
+                logger.info(f"Discovered DoIP vehicle at IP: {addr[0]}")
+                return addr[0]
+    except socket.timeout:
+        logger.warning("DoIP discovery timeout. No vehicle responded.")
+    except Exception as e:
+        logger.error(f"Error during DoIP discovery: {e}")
+    finally:
+        sock.close()
+    return None
 
 
 class ISOTPHandler:
@@ -737,6 +869,7 @@ class BMWFlasher:
     INTERFACE_KDCAN = "k+dcan"
     INTERFACE_ENET = "enet"
     INTERFACE_ENET_CAN = "enet_can"
+    INTERFACE_DOIP = "doip"
 
     def __init__(
         self,
@@ -804,6 +937,8 @@ class BMWFlasher:
             return self._connect_enet()
         if self.interface == self.INTERFACE_ENET_CAN:
             return self._connect_enet_can(port_name)
+        if self.interface == self.INTERFACE_DOIP:
+            return self._connect_doip()
         return self._connect_kdcan(port_name)
 
     def _connect_kdcan(self, port_name: str = None) -> bool:
@@ -939,6 +1074,37 @@ class BMWFlasher:
             
         logger.error("Failed to establish communication with ECU")
         return False
+
+def _connect_doip(self) -> bool:
+        """Discover vehicle via UDP broadcast and connect via TCP on port 50160."""
+        # 1. Send UDP Broadcast Discovery
+        logger.info("Starting DoIP UDP discovery on port 13400...")
+        discovered_ip = discover_doip_ip()
+        
+        if not discovered_ip:
+            logger.error("Could not discover DoIP vehicle on the network.")
+            return False
+
+        # 2. Open TCP socket to discovered IP on port 50160
+        try:
+            self.diag_link = DoIPHandler(host=discovered_ip, port=DOIP_TCP_PORT)
+            if not self.diag_link.connect():
+                self._cleanup_connection()
+                return False
+
+            if not self._initialize_communication():
+                self._cleanup_connection()
+                return False
+
+            self._start_watchdog()
+            self.connected = True
+            logger.info(f"Connected to ECU via DoIP at {discovered_ip}:{DOIP_TCP_PORT}")
+            return True
+
+        except Exception as e:
+            logger.error(f"Error connecting to ECU via DoIP: {str(e)}")
+            self._cleanup_connection()
+            return False
     
     def _try_uds_communication(self) -> bool:
         """Try to communicate using UDS protocol."""
@@ -1949,7 +2115,7 @@ def main():
     parser.add_argument('--clear-dtcs', action='store_true', help='Clear DTCs')
     parser.add_argument('--live-data', action='store_true', help='Read live data')
     parser.add_argument('--reset', action='store_true', help='Reset ECU')
-    
+    parser.add_argument('--interface', choices=['k+dcan', 'enet', 'enet_can', 'doip'], default='k+dcan', help='Communication interface (default: k+dcan)')
     args = parser.parse_args()
     
     # Configure logging
