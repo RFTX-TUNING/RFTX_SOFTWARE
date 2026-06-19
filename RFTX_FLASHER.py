@@ -54,16 +54,19 @@ CAN_ID_REQUEST = 0x6F1  # Diagnostic request ID
 CAN_ID_RESPONSE = 0x6F9  # Diagnostic response ID
 
 # ENET / HSFZ (High-Speed-Fahrzeug-Zugang) constants
-HSFZ_PORT = 6801
+HSFZ_PORT = 6801          # TCP diagnostic port (ZGW/FEM gateway)
+HSFZ_UDP_PORT = 6811      # UDP discovery / vehicle identification port
 HSFZ_CONTROL_DIAGNOSTIC = 0x0001
+HSFZ_CONTROL_ACK = 0x0002
+HSFZ_CONTROL_IDENT = 0x0011  # Vehicle identification (discovery)
 HSFZ_CONTROL_ALIVE_CHECK = 0x0012
 HSFZ_SOURCE_TESTER = 0xF4
 HSFZ_DEFAULT_HOST = "169.254.5.77"
 HSFZ_LINK_LOCAL_PREFIX = "169.254"
 
 # DoIP (Diagnostics over IP) constants
-DOIP_UDP_PORT = 13400
-DOIP_TCP_PORT = 50160
+DOIP_UDP_PORT = 13400     # UDP discovery / vehicle identification
+DOIP_TCP_PORT = 13400     # TCP diagnostic data (ISO 13400-2 standard)
 
 # Common BMW ECU target addresses for HSFZ routing to CAN-bus ECUs
 HSFZ_ECU_TARGETS = {
@@ -610,92 +613,173 @@ class DoIPHandler:
             self.socket = None
 
 
-def _get_link_local_ips() -> List[str]:
-    """Return local IPv4 addresses on the 169.254 link-local range."""
-    addresses = []
+def _get_local_ipv4s() -> List[str]:
+    """Return all local (non-loopback) IPv4 addresses."""
+    addresses = set()
     try:
         for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ip = info[4][0]
-            if ip.startswith(HSFZ_LINK_LOCAL_PREFIX + "."):
-                addresses.append(ip)
+            addresses.add(info[4][0])
     except OSError:
         pass
 
-    if not addresses:
+    # UDP probe to derive the outgoing link-local address (works even with no DNS)
+    for probe_target in (HSFZ_DEFAULT_HOST, "169.254.255.255"):
         try:
             probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            probe.connect((HSFZ_DEFAULT_HOST, HSFZ_PORT))
-            ip = probe.getsockname()[0]
+            probe.connect((probe_target, HSFZ_UDP_PORT))
+            addresses.add(probe.getsockname()[0])
             probe.close()
-            if ip.startswith(HSFZ_LINK_LOCAL_PREFIX + "."):
-                addresses.append(ip)
         except OSError:
             pass
 
-    return addresses
+    return [a for a in addresses if not a.startswith("127.")]
 
 
-def discover_enet_hosts(port: int = HSFZ_PORT, timeout: float = 0.4) -> List[str]:
-    """Discover BMW ENET gateways on the link-local network (port 6801)."""
-    candidates = {HSFZ_DEFAULT_HOST, "169.254.1.1"}
-
-    for local_ip in _get_link_local_ips():
-        octets = local_ip.split(".")
-        subnet = ".".join(octets[:3])
-        for host_octet in (1, 77, 119, 120, 254):
-            candidates.add(f"{subnet}.{host_octet}")
-
-    found = []
-
-    def probe_host(host: str) -> None:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(timeout)
-        try:
-            sock.connect((host, port))
-            found.append(host)
-        except OSError:
-            pass
-        finally:
-            sock.close()
-
-    threads = []
-    for host in sorted(candidates):
-        thread = threading.Thread(target=probe_host, args=(host,), daemon=True)
-        threads.append(thread)
-        thread.start()
-
-    for thread in threads:
-        thread.join(timeout + 0.5)
-
-    return sorted(set(found))
+def _get_link_local_ips() -> List[str]:
+    """Return local IPv4 addresses on the 169.254 link-local range."""
+    return [a for a in _get_local_ipv4s() if a.startswith(HSFZ_LINK_LOCAL_PREFIX + ".")]
 
 
-def discover_doip_ip(timeout: float = 2.0) -> Optional[str]:
-    """Send UDP broadcast to Port 13400 to discover DoIP vehicle IP."""
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+def _broadcast_targets() -> List[str]:
+    """Build a list of broadcast addresses to reach the vehicle on any interface."""
+    targets = {"255.255.255.255", "169.254.255.255"}
+    for ip in _get_local_ipv4s():
+        octets = ip.split(".")
+        if len(octets) == 4:
+            targets.add(".".join(octets[:3]) + ".255")
+    return sorted(targets)
+
+
+def discover_hsfz_hosts(timeout: float = 2.0) -> List[Dict[str, Any]]:
+    """Discover BMW ENET (HSFZ) gateways via UDP broadcast on port 6811.
+
+    Sends an HSFZ vehicle-identification request and listens for gateway
+    replies. The responder's source IP is the gateway/ZGW IP address.
+    """
+    # HSFZ identification request: length=0, control=0x0011
+    request = struct.pack(">I", 0) + struct.pack(">H", HSFZ_CONTROL_IDENT)
+    results: Dict[str, Dict[str, Any]] = {}
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     sock.settimeout(timeout)
-    
+
+    try:
+        try:
+            sock.bind(("", HSFZ_UDP_PORT))
+        except OSError:
+            sock.bind(("", 0))
+
+        for target in _broadcast_targets():
+            try:
+                sock.sendto(request, (target, HSFZ_UDP_PORT))
+            except OSError:
+                pass
+        logger.info(f"Sent HSFZ discovery broadcast on UDP port {HSFZ_UDP_PORT}")
+
+        end_time = time.time() + timeout
+        while time.time() < end_time:
+            try:
+                data, addr = sock.recvfrom(2048)
+            except socket.timeout:
+                break
+
+            ip = addr[0]
+            vin = ""
+            if len(data) >= 6:
+                control = struct.unpack(">H", data[4:6])[0]
+                if control == HSFZ_CONTROL_IDENT and len(data) > 6:
+                    vin = data[6:].split(b"\x00")[0].decode("ascii", "ignore").strip()
+            results[ip] = {"ip": ip, "protocol": "enet", "port": HSFZ_PORT, "vin": vin}
+            logger.info(f"HSFZ gateway responded from {ip} (VIN: {vin or 'unknown'})")
+    except Exception as e:
+        logger.error(f"Error during HSFZ discovery: {e}")
+    finally:
+        sock.close()
+
+    return list(results.values())
+
+
+def discover_doip_hosts(timeout: float = 2.0) -> List[Dict[str, Any]]:
+    """Discover DoIP vehicles via UDP broadcast on port 13400 (all interfaces)."""
     # DoIP Vehicle Identification Request:
     # Protocol Version (0x02), Inverse (0xFD), Payload Type (0x0001), Length (0x00000000)
-    payload = bytes([0x02, 0xFD, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00])
-    
+    request = bytes([0x02, 0xFD, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00])
+    results: Dict[str, Dict[str, Any]] = {}
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.settimeout(timeout)
+
     try:
-        sock.sendto(payload, ('255.255.255.255', DOIP_UDP_PORT))
-        logger.info(f"Sent DoIP discovery broadcast to 255.255.255.255:{DOIP_UDP_PORT}")
-        
-        while True:
-            data, addr = sock.recvfrom(1024)
-            # Check for DoIP Vehicle Identification Response (Payload Type 0x0004)
+        try:
+            sock.bind(("", DOIP_UDP_PORT))
+        except OSError:
+            sock.bind(("", 0))
+
+        for target in _broadcast_targets():
+            try:
+                sock.sendto(request, (target, DOIP_UDP_PORT))
+            except OSError:
+                pass
+        logger.info(f"Sent DoIP discovery broadcast on UDP port {DOIP_UDP_PORT}")
+
+        end_time = time.time() + timeout
+        while time.time() < end_time:
+            try:
+                data, addr = sock.recvfrom(2048)
+            except socket.timeout:
+                break
+
+            # Vehicle announcement / identification response (Payload Type 0x0004)
             if len(data) >= 8 and data[2:4] == b'\x00\x04':
-                logger.info(f"Discovered DoIP vehicle at IP: {addr[0]}")
-                return addr[0]
-    except socket.timeout:
-        logger.warning("DoIP discovery timeout. No vehicle responded.")
+                vin = ""
+                if len(data) >= 33:
+                    vin = data[8:25].decode("ascii", "ignore").strip()
+                results[addr[0]] = {
+                    "ip": addr[0],
+                    "protocol": "doip",
+                    "port": DOIP_TCP_PORT,
+                    "vin": vin,
+                }
+                logger.info(f"DoIP vehicle responded from {addr[0]} (VIN: {vin or 'unknown'})")
     except Exception as e:
         logger.error(f"Error during DoIP discovery: {e}")
     finally:
         sock.close()
+
+    return list(results.values())
+
+
+def discover_vehicles(timeout: float = 2.0) -> List[Dict[str, Any]]:
+    """Discover BMW vehicles on the network via both DoIP and HSFZ.
+
+    Returns a list of dicts: {"ip", "protocol", "port", "vin"}.
+    DoIP (newer F/G-series) is preferred when a host answers on both.
+    """
+    vehicles: Dict[str, Dict[str, Any]] = {}
+
+    for v in discover_doip_hosts(timeout):
+        vehicles[v["ip"]] = v
+    for v in discover_hsfz_hosts(timeout):
+        vehicles.setdefault(v["ip"], v)
+
+    return list(vehicles.values())
+
+
+def discover_enet_hosts(port: int = HSFZ_PORT, timeout: float = 2.0) -> List[str]:
+    """Discover BMW ENET/DoIP gateway IPs on the network (returns IP strings)."""
+    return [v["ip"] for v in discover_vehicles(timeout=timeout)]
+
+
+def discover_doip_ip(timeout: float = 2.0) -> Optional[str]:
+    """Discover the first DoIP vehicle IP, or None if none respond."""
+    hosts = discover_doip_hosts(timeout)
+    if hosts:
+        return hosts[0]["ip"]
+    logger.warning("DoIP discovery timeout. No vehicle responded.")
     return None
 
 
@@ -916,8 +1000,12 @@ class BMWFlasher:
         return ports
 
     def find_enet_hosts(self) -> List[str]:
-        """Discover BMW ENET gateways on the link-local network."""
+        """Discover BMW ENET/DoIP gateway IPs on the network."""
         return discover_enet_hosts(port=self.enet_port)
+
+    def discover_vehicles(self, timeout: float = 2.0) -> List[Dict[str, Any]]:
+        """Discover vehicles via DoIP and HSFZ, returning protocol details."""
+        return discover_vehicles(timeout=timeout)
 
     def connect(
         self,
@@ -939,7 +1027,7 @@ class BMWFlasher:
         if self.interface == self.INTERFACE_ENET_CAN:
             return self._connect_enet_can(port_name)
         if self.interface == self.INTERFACE_DOIP:
-            return self._connect_doip()
+            return self._connect_doip(enet_host or port_name)
         return self._connect_kdcan(port_name)
 
     def _connect_kdcan(self, port_name: str = None) -> bool:
@@ -1044,17 +1132,20 @@ class BMWFlasher:
             self._cleanup_connection()
             return False
 
-    def _connect_doip(self) -> bool:
-        """Discover vehicle via UDP broadcast and connect via TCP on port 50160."""
-        # 1. Send UDP Broadcast Discovery
-        logger.info("Starting DoIP UDP discovery on port 13400...")
-        discovered_ip = discover_doip_ip()
-        
+    def _connect_doip(self, host: str = None) -> bool:
+        """Connect via DoIP. Uses the given IP, or auto-discovers via UDP broadcast."""
+        # Use a provided host (unless it's just the HSFZ default placeholder)
+        discovered_ip = host if host and host != HSFZ_DEFAULT_HOST else None
+
+        if not discovered_ip:
+            logger.info(f"Starting DoIP UDP discovery on port {DOIP_UDP_PORT}...")
+            discovered_ip = discover_doip_ip()
+
         if not discovered_ip:
             logger.error("Could not discover DoIP vehicle on the network.")
             return False
 
-        # 2. Open TCP socket to discovered IP on port 50160
+        # Open TCP socket to the vehicle on the standard DoIP port (13400)
         try:
             self.diag_link = DoIPHandler(host=discovered_ip, port=DOIP_TCP_PORT)
             if not self.diag_link.connect():
@@ -2161,8 +2252,8 @@ def main():
         elif args.interface == 'enet_can':
             connect_kwargs['port_name'] = args.enet_host if not args.port else args.port
         elif args.interface == 'doip':
-            # DoIP discovery handles host IP automatically if not provided
-            pass
+            # DoIP auto-discovers; a non-default --enet-host is used if provided
+            connect_kwargs['enet_host'] = args.enet_host
 
         if not flasher.connect(**connect_kwargs):
             logger.error("Failed to connect to ECU")

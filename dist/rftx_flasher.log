@@ -22,3 +22,57 @@
 2026-06-18 19:35:56,579 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
 2026-06-18 19:36:01,828 - RFTX - INFO - Disconnected from ECU
 2026-06-18 19:36:01,829 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2018-02-19 00:19:08,786 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2018-02-19 00:19:08,786 - RFTX - INFO - Trying UDS protocol...
+2018-02-19 00:19:08,789 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:08,818 - RFTX - INFO - UDS protocol detected
+2018-02-19 00:19:08,819 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2018-02-19 00:19:09,900 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:10,051 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:10,080 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:10,107 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:10,111 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:10,137 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:10,138 - RFTX - WARNING - Could not determine ECU type from ID: , defaulting to MSD80
+2018-02-19 00:19:10,140 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:10,167 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:10,167 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2018-02-19 00:19:10,168 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2018-02-19 00:19:10,169 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2018-02-19 00:19:33,085 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.45.107:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2018-02-19 00:19:41,616 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2018-02-19 00:19:41,617 - RFTX - INFO - Trying UDS protocol...
+2018-02-19 00:19:41,619 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:41,619 - RFTX - INFO - UDS protocol detected
+2018-02-19 00:19:41,620 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2018-02-19 00:19:43,635 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:45,654 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,534 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,537 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,539 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,539 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:46,540 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,541 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:46,541 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2018-02-19 00:19:46,542 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:19:46,542 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:19:46,543 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2018-02-19 00:19:46,543 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2018-02-19 00:19:46,546 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2018-02-19 00:20:34,886 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2018-02-19 00:20:34,886 - RFTX - INFO - Trying UDS protocol...
+2018-02-19 00:20:34,887 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:34,890 - RFTX - INFO - UDS protocol detected
+2018-02-19 00:20:34,891 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x40)
+2018-02-19 00:20:36,501 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:36,511 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:36,515 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:36,521 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:20:36,522 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:36,527 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:20:36,527 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2018-02-19 00:20:36,528 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:20:36,532 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:20:36,533 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2018-02-19 00:20:36,533 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2018-02-19 00:20:36,534 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN

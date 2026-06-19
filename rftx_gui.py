@@ -178,6 +178,7 @@ class RFTXMainWindow(QMainWindow):
         self.interface_combo = QComboBox()
         self.interface_combo.addItem("K+DCAN (Serial)", BMWFlasher.INTERFACE_KDCAN)
         self.interface_combo.addItem("ENET (HSFZ)", BMWFlasher.INTERFACE_ENET)
+        self.interface_combo.addItem("ENET (DoIP)", BMWFlasher.INTERFACE_DOIP)
         self.interface_combo.addItem("ENET CAN Tunnel", BMWFlasher.INTERFACE_ENET_CAN)
         self.interface_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
         self.interface_combo.currentIndexChanged.connect(self.on_interface_changed)
@@ -387,8 +388,8 @@ class RFTXMainWindow(QMainWindow):
                 <li><b>Connect to ECU</b>:
                     <ul>
                         <li>Go to the <b>Home</b> tab.</li>
-                        <li>Select your interface: <b>K+DCAN</b> (COM port), <b>ENET</b> (gateway IP, typically 169.254.x.x), or <b>ENET CAN Tunnel</b>.</li>
-                        <li>For ENET, use <b>Discover</b> to find the gateway, then select the target ECU (e.g., DME).</li>
+                        <li>Select your interface: <b>K+DCAN</b> (COM port), <b>ENET (HSFZ)</b> for older F-series, <b>ENET (DoIP)</b> for newer F/G-series, or <b>ENET CAN Tunnel</b>.</li>
+                        <li>For ENET/DoIP, click <b>Discover</b> to auto-detect the vehicle, IP, and protocol. For HSFZ, also select the target ECU (e.g., DME).</li>
                         <li>Click <b>Connect</b>. Ensure the vehicle’s battery is stable.</li>
                         <li>ECU information (VIN, ECU ID, etc.) will appear.</li>
                     </ul>
@@ -505,33 +506,67 @@ class RFTXMainWindow(QMainWindow):
         """Toggle connection settings based on selected interface."""
         interface = self.interface_combo.currentData()
         is_kdcan = interface == BMWFlasher.INTERFACE_KDCAN
-        is_enet = interface in (BMWFlasher.INTERFACE_ENET, BMWFlasher.INTERFACE_ENET_CAN)
+        is_enet = interface in (
+            BMWFlasher.INTERFACE_ENET,
+            BMWFlasher.INTERFACE_DOIP,
+            BMWFlasher.INTERFACE_ENET_CAN,
+        )
         self.kdcan_row.setVisible(is_kdcan)
         self.enet_row.setVisible(is_enet)
+        # ECU target only applies to HSFZ routing
         self.enet_target_combo.setVisible(interface == BMWFlasher.INTERFACE_ENET)
         self.enet_target_label.setVisible(interface == BMWFlasher.INTERFACE_ENET)
 
     def on_discover_enet_clicked(self):
-        """Scan link-local network for BMW ENET gateways."""
+        """Scan the network for BMW ENET (HSFZ) and DoIP vehicles."""
         self.discover_enet_button.setEnabled(False)
-        self.status_label.setText("Scanning for ENET gateways...")
+        self.status_label.setText("Scanning for vehicles (HSFZ + DoIP)...")
         QApplication.processEvents()
-        hosts = self.flasher.find_enet_hosts()
+        try:
+            vehicles = self.flasher.discover_vehicles()
+        except Exception as e:
+            vehicles = []
+            logger.error(f"Discovery error: {e}")
         self.discover_enet_button.setEnabled(True)
         self.status_label.setText("")
-        if hosts:
-            self.enet_host_input.setText(hosts[0])
-            QMessageBox.information(
-                self,
-                "ENET Discovery",
-                "Found ENET gateway(s):\n" + "\n".join(hosts),
-            )
-        else:
+
+        if not vehicles:
             QMessageBox.warning(
                 self,
-                "ENET Discovery",
-                "No ENET gateways found. Ensure the ENET cable is connected and ignition is on.",
+                "Vehicle Discovery",
+                "No vehicles found.\n\n"
+                "Checklist:\n"
+                "- ENET cable connected to OBD port and laptop\n"
+                "- Ignition ON (terminal 15)\n"
+                "- Laptop NIC set to automatic (link-local 169.254.x.x) IP\n"
+                "- Firewall not blocking UDP 6811 / 13400",
             )
+            return
+
+        # Prefer the first discovered vehicle; auto-select matching interface
+        vehicle = vehicles[0]
+        self.enet_host_input.setText(vehicle["ip"])
+
+        target_interface = (
+            BMWFlasher.INTERFACE_DOIP
+            if vehicle["protocol"] == "doip"
+            else BMWFlasher.INTERFACE_ENET
+        )
+        idx = self.interface_combo.findData(target_interface)
+        if idx >= 0:
+            self.interface_combo.setCurrentIndex(idx)
+
+        summary = "\n".join(
+            f"  {v['ip']}  [{v['protocol'].upper()}]"
+            + (f"  VIN: {v['vin']}" if v.get("vin") else "")
+            for v in vehicles
+        )
+        QMessageBox.information(
+            self,
+            "Vehicle Discovery",
+            f"Found {len(vehicles)} vehicle(s):\n{summary}\n\n"
+            f"Selected {vehicle['ip']} via {vehicle['protocol'].upper()}.",
+        )
 
     def on_connect_clicked(self):
         if self.thread and self.thread.isRunning():
@@ -549,13 +584,15 @@ class RFTXMainWindow(QMainWindow):
             connect_kwargs["port"] = port
         else:
             enet_host = self.enet_host_input.text().strip()
-            if not enet_host:
+            # DoIP can auto-discover, so a blank IP is allowed there
+            if not enet_host and interface != BMWFlasher.INTERFACE_DOIP:
                 QMessageBox.warning(self, "Error", "Please enter the ENET gateway IP address")
                 return
-            connect_kwargs["enet_host"] = enet_host
+            if enet_host:
+                connect_kwargs["enet_host"] = enet_host
             if interface == BMWFlasher.INTERFACE_ENET:
                 connect_kwargs["enet_target"] = self.enet_target_combo.currentData()
-            else:
+            elif interface == BMWFlasher.INTERFACE_ENET_CAN:
                 connect_kwargs["port"] = enet_host
 
         self.flasher.interface = interface

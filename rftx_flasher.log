@@ -2,3 +2,63 @@
 2026-06-18 16:55:13,831 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
 2026-06-18 19:37:41,733 - RFTX - INFO - Disconnected from ECU
 2026-06-18 19:37:41,735 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-18 23:04:07,856 - RFTX - ERROR - No suitable COM ports found
+2026-06-18 23:04:07,857 - RFTX - ERROR - Failed to connect to ECU
+2026-06-18 23:04:07,858 - RFTX - INFO - Disconnected from ECU
+2026-06-18 23:05:34,293 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:05:40,139 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:05:46,786 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:05:57,995 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.17.238:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:06:09,770 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.17.238:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:06:30,302 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.17.238:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:06:42,953 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:07:33,165 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:24:40,526 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:24:50,373 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.77:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:24:57,624 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.77:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:25:09,459 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:25:41,640 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:25:59,525 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:26:16,874 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.77:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:27:09,278 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.77:6802: timed out
+2026-06-18 23:27:17,349 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.100:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:27:27,797 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.100:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:27:34,272 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.100:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:27:46,216 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.100:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:31:30,222 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:34:32,322 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:34:43,779 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:34:46,356 - RFTX - INFO - Disconnected from ECU
+2026-06-18 23:34:46,358 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-18 23:35:22,825 - RFTX - ERROR - No suitable COM ports found
+2026-06-18 23:35:22,826 - RFTX - ERROR - Failed to connect to ECU
+2026-06-18 23:35:22,826 - RFTX - INFO - Disconnected from ECU
+2026-06-18 23:47:55,130 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:48:03,210 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.77:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:48:07,001 - RFTX - INFO - Disconnected from ECU
+2026-06-18 23:48:07,002 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-18 23:56:49,236 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.5.100:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-18 23:58:38,258 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.45.107:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 00:00:40,361 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.45.100:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 00:08:21,330 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.17.238:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 00:08:27,942 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2018-02-19 00:18:37,384 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2018-02-19 00:18:37,385 - RFTX - INFO - Trying UDS protocol...
+2018-02-19 00:18:37,387 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:37,392 - RFTX - INFO - UDS protocol detected
+2018-02-19 00:18:37,393 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x40)
+2018-02-19 00:18:38,730 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:38,740 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:38,745 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:38,749 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:18:38,752 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:38,757 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:18:38,757 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2018-02-19 00:18:38,760 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2018-02-19 00:18:38,763 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2018-02-19 00:18:38,764 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2018-02-19 00:18:38,764 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2018-02-19 00:18:38,765 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 00:53:44,334 - RFTX - ERROR - No suitable COM ports found
+2026-06-19 00:53:44,334 - RFTX - ERROR - Failed to connect to ECU
+2026-06-19 00:54:26,429 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.45.107:6801: [WinError 10065] A socket operation was attempted to an unreachable host

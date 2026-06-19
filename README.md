@@ -33,11 +33,23 @@ USB K+DCAN adapter connected to the vehicle OBD-II port. The tool opens a COM po
 
 ### ENET (HSFZ)
 
-BMW ENET cable over Ethernet. The vehicle gateway (ZGW/FEM) listens on **TCP port 6801** using the **HSFZ** protocol. Diagnostic messages are routed to CAN-bus ECUs through the gateway.
+BMW ENET cable over Ethernet for **older F-series**. The vehicle gateway (ZGW/FEM) listens on **TCP port 6801** using the **HSFZ** protocol. Diagnostic messages are routed to CAN-bus ECUs through the gateway.
 
+- Discovery uses a **UDP broadcast on port 6811** (vehicle identification)
 - Default gateway IP: `169.254.5.77` (link-local; yours may differ)
-- Use **Discover** in the GUI or `--discover-enet` on the CLI to scan the `169.254.x.x` network
 - Select the target ECU address (default **DME** at `0x12`)
+
+### ENET (DoIP)
+
+BMW ENET cable for **newer F/G-series** that use standard **DoIP (ISO 13400)**. Discovery and diagnostics both use **port 13400**.
+
+- Discovery uses a **UDP broadcast on port 13400** (vehicle identification)
+- The vehicle IP and logical address are detected automatically — just click **Discover**, or leave the IP blank to auto-discover on connect
+
+### Discovery notes
+
+- Click **Discover** in the GUI (scans both HSFZ and DoIP) or use `--discover-enet` on the CLI
+- Requirements for ENET/DoIP: ENET cable connected, ignition **ON** (terminal 15), laptop NIC set to automatic/DHCP (so it gets a `169.254.x.x` link-local address), and firewall allowing UDP `6811` / `13400`
 
 ### ENET CAN Tunnel
 
@@ -72,6 +84,7 @@ python rftx_gui.py
 2. Choose an interface:
    - **K+DCAN (Serial)** — select your COM port
    - **ENET (HSFZ)** — enter gateway IP, pick ECU target, or click **Discover**
+   - **ENET (DoIP)** — newer F/G-series; click **Discover** to auto-detect (IP optional)
    - **ENET CAN Tunnel** — enter the bridge IP address
 3. Click **Connect**. ECU info appears after a successful connection.
 4. Use the **Flash**, **DTC**, **Settings**, and **Logs** tabs for other operations.
@@ -85,8 +98,11 @@ python RFTX_FLASHER.py --discover-enet
 # Read ECU info via K+DCAN
 python RFTX_FLASHER.py --interface k+dcan --port COM3 --info
 
-# Read ECU info via ENET (DME at 0x12)
+# Read ECU info via ENET HSFZ (DME at 0x12)
 python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --info
+
+# Read ECU info via DoIP (auto-discovers the vehicle IP)
+python RFTX_FLASHER.py --interface doip --info
 
 # Flash a tune file
 python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --flash tune.bin
@@ -106,7 +122,7 @@ python RFTX_FLASHER.py --interface k+dcan --port COM3 --reset
 
 | Option            | Description                                      |
 |-------------------|--------------------------------------------------|
-| `--interface`     | `k+dcan` (default), `enet`, or `enet_can`        |
+| `--interface`     | `k+dcan` (default), `enet`, `doip`, or `enet_can` |
 | `--port`          | COM port (K+DCAN) or host IP (ENET CAN tunnel)   |
 | `--enet-host`     | ENET gateway IP (default: `169.254.5.77`)      |
 | `--enet-target`   | HSFZ ECU address in hex (default: `0x12` / DME)  |
