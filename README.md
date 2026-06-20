@@ -210,3 +210,4 @@ Logs are written to `rftx_flasher.log` (CLI/core) and `RFTX.log` (GUI).
 ## Contact
 
 **RFTX-TUNING** — rftxtuning@gmail.com
+**Mod Support** - jordan@sunsetprotocol.tech
