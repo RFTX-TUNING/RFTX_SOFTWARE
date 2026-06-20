@@ -28,6 +28,7 @@ from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QThread, QSize
 
 # Import our tune matcher
 from tune_matcher import TuneMatcher
+from bmw_irom_patcher import detect_irom, describe_irom, patch_irom
 # Safe path for log file
 log_file_path = os.path.join(
     os.path.dirname(sys.executable if getattr(sys, 'frozen', False) else __file__),
@@ -77,6 +78,7 @@ HSFZ_ECU_TARGETS = {
     "EGS (Transmission)": 0x18,
     "DSC": 0x29,
 }
+FLASHABLE_HSFZ_TARGETS = {HSFZ_ECU_TARGETS["DME (Engine)"]}
 
 # Protocol service IDs
 # KWP2000 service IDs
@@ -100,10 +102,12 @@ UDS_DIAGNOSTIC_SESSION_CONTROL = 0x10
 UDS_ECU_RESET = 0x11
 UDS_CLEAR_DTC = 0x14
 UDS_READ_DTC = 0x19
+UDS_READ_ECU_IDENTIFICATION = 0x1A
 UDS_READ_DATA_BY_IDENTIFIER = 0x22
 UDS_READ_MEMORY_BY_ADDRESS = 0x23
 UDS_SECURITY_ACCESS = 0x27
 UDS_COMMUNICATION_CONTROL = 0x28
+UDS_CONTROL_DTC_SETTING = 0x85
 UDS_WRITE_DATA_BY_IDENTIFIER = 0x2E
 UDS_ROUTINE_CONTROL = 0x31
 UDS_REQUEST_DOWNLOAD = 0x34
@@ -135,6 +139,44 @@ NRC_GENERAL_PROGRAMMING_FAILURE = 0x72
 NRC_WRONG_BLOCK_SEQUENCE_COUNTER = 0x73
 NRC_RESPONSE_PENDING = 0x78
 
+NRC_DESCRIPTIONS = {
+    NRC_GENERAL_REJECT: "general reject",
+    NRC_SERVICE_NOT_SUPPORTED: "service not supported",
+    NRC_SUB_FUNCTION_NOT_SUPPORTED: "sub-function not supported",
+    NRC_INCORRECT_MESSAGE_LENGTH: "incorrect message length or invalid format",
+    NRC_CONDITIONS_NOT_CORRECT: (
+        "conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+"
+    ),
+    NRC_REQUEST_SEQUENCE_ERROR: "request sequence error (prerequisite step missing)",
+    NRC_REQUEST_OUT_OF_RANGE: "request out of range",
+    NRC_SECURITY_ACCESS_DENIED: "security access denied",
+    NRC_INVALID_KEY: "invalid key",
+    NRC_EXCEEDED_NUMBER_OF_ATTEMPTS: "exceeded number of security attempts",
+    NRC_REQUIRED_TIME_DELAY_NOT_EXPIRED: "required time delay not expired",
+    NRC_UPLOAD_DOWNLOAD_NOT_ACCEPTED: "upload/download not accepted",
+    NRC_TRANSFER_DATA_SUSPENDED: "transfer data suspended",
+    NRC_GENERAL_PROGRAMMING_FAILURE: "general programming failure (read/write refused by ECU)",
+    NRC_WRONG_BLOCK_SEQUENCE_COUNTER: "wrong block sequence counter",
+    NRC_RESPONSE_PENDING: "response pending",
+    0x7F: "service not supported in active session",
+}
+
+# BMW/MEVD17 security-access levels to probe (request-seed sub-functions)
+UDS_EXTENDED_SECURITY_LEVELS = [0x11, 0x05, 0x01]
+UDS_PROGRAMMING_SECURITY_LEVELS = [0x03, 0x01, 0x11, 0x05]
+
+# Bosch/BMW CheckProgrammingPreConditions (routine 0x0203) status bitfield
+BMW_PRECONDITION_STATUS_BITS = {
+    0x01: "vehicle speed not zero (or speed signal unavailable)",
+    0x02: "engine running / engine speed not zero",
+    0x04: "battery voltage too low",
+    0x08: "transmission not in Park/Neutral (or voltage too high)",
+    0x10: "ignition state incorrect",
+    0x20: "brake pedal pressed or door/hood open",
+    0x40: "ECU temperature out of range",
+    0x80: "other vehicle precondition failed",
+}
+
 # Diagnostic session types
 SESSION_DEFAULT = 0x01
 SESSION_PROGRAMMING = 0x02
@@ -149,8 +191,17 @@ SECURITY_LEVEL_SUPPLIER = 0x11
 # BMW-specific routine IDs
 ROUTINE_ERASE_MEMORY = 0xFF00
 ROUTINE_CHECK_PROGRAMMING_DEPENDENCIES = 0xFF01
+ROUTINE_CHECK_PROGRAMMING_PRECONDITIONS = 0x0203
 ROUTINE_ERASE_MEMORY_SECTOR = 0xFF02
 ROUTINE_CHECK_PROGRAMMING_INTEGRITY = 0xFF03
+# BMW gateway/DME flash-mode activation (PSdZ "Goto FMA" sequence)
+ROUTINE_SET_ENERGY_MODE = 0x0F0C
+ROUTINE_SET_EXTENDED_MODE_FLASH = 0x1003
+ROUTINE_SET_FLASH_MODE = 0x100E
+BMW_DID_ENERGY_MODE = 0x100A
+BMW_DID_EXTENDED_MODE = 0x100E
+BMW_DID_CURRENT_SVK = 0xF101
+BMW_DID_SUPPLIER_SVK = 0xF102
 
 # BMW ECU types and their memory maps
 ECU_MEMORY_MAPS = {
@@ -452,17 +503,22 @@ class HSFZHandler:
         if control == HSFZ_CONTROL_DIAGNOSTIC:
             return control, b""
 
-        logger.warning(f"Received HSFZ control word 0x{control:04X}, expected diagnostic response")
+        if control != HSFZ_CONTROL_ACK:
+            logger.warning(f"Received HSFZ control word 0x{control:04X}, expected diagnostic response")
         return control, packet[6:]
 
     def receive(self) -> Optional[bytes]:
         """Receive a diagnostic response without sending."""
-        result = self._receive_packet()
-        if not result:
-            return None
-        control, payload = result
-        if control == HSFZ_CONTROL_DIAGNOSTIC:
-            return payload
+        deadline = time.time() + self.timeout
+        while time.time() < deadline:
+            result = self._receive_packet(timeout=max(0.1, deadline - time.time()))
+            if not result:
+                return None
+            control, payload = result
+            if control == HSFZ_CONTROL_DIAGNOSTIC:
+                return payload
+            if control == HSFZ_CONTROL_ACK:
+                continue
         return None
 
     def send(self, data: bytes) -> Optional[bytes]:
@@ -473,8 +529,9 @@ class HSFZHandler:
         try:
             self.socket.sendall(self._build_packet(data))
 
-            while True:
-                result = self._receive_packet()
+            deadline = time.time() + self.timeout
+            while time.time() < deadline:
+                result = self._receive_packet(timeout=max(0.1, deadline - time.time()))
                 if not result:
                     logger.error("No HSFZ response received")
                     return None
@@ -482,10 +539,18 @@ class HSFZHandler:
                 control, payload = result
                 if control == HSFZ_CONTROL_DIAGNOSTIC:
                     return payload
+                if control == HSFZ_CONTROL_ACK:
+                    # Gateway ACK — keep waiting for the actual diagnostic response
+                    continue
+                logger.warning(f"Unexpected HSFZ control word 0x{control:04X} during send")
+
+            logger.error("HSFZ response timed out")
+            return None
 
         except OSError as e:
             logger.error(f"Error during ENET/HSFZ communication: {e}")
-            return None
+            self.close()
+            raise
 
     def alive_check(self) -> bool:
         """Send HSFZ alive check to verify gateway connectivity."""
@@ -650,6 +715,18 @@ def _broadcast_targets() -> List[str]:
     return sorted(targets)
 
 
+def _parse_hsfz_vin(payload: bytes) -> str:
+    """Extract a 17-character VIN from an HSFZ identification payload."""
+    text = payload.decode("ascii", "ignore").strip()
+    if "BMWVIN" in text:
+        idx = text.index("BMWVIN") + len("BMWVIN")
+        candidate = text[idx:idx + 17]
+        if len(candidate) == 17:
+            return candidate
+    match = re.search(r'[A-HJ-NPR-Z0-9]{17}', text)
+    return match.group(0) if match else text[:17].strip()
+
+
 def discover_hsfz_hosts(timeout: float = 2.0) -> List[Dict[str, Any]]:
     """Discover BMW ENET (HSFZ) gateways via UDP broadcast on port 6811.
 
@@ -659,6 +736,7 @@ def discover_hsfz_hosts(timeout: float = 2.0) -> List[Dict[str, Any]]:
     # HSFZ identification request: length=0, control=0x0011
     request = struct.pack(">I", 0) + struct.pack(">H", HSFZ_CONTROL_IDENT)
     results: Dict[str, Dict[str, Any]] = {}
+    local_ips = set(_get_local_ipv4s())
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -686,11 +764,13 @@ def discover_hsfz_hosts(timeout: float = 2.0) -> List[Dict[str, Any]]:
                 break
 
             ip = addr[0]
+            if ip in local_ips:
+                continue
             vin = ""
             if len(data) >= 6:
                 control = struct.unpack(">H", data[4:6])[0]
                 if control == HSFZ_CONTROL_IDENT and len(data) > 6:
-                    vin = data[6:].split(b"\x00")[0].decode("ascii", "ignore").strip()
+                    vin = _parse_hsfz_vin(data[6:])
             results[ip] = {"ip": ip, "protocol": "enet", "port": HSFZ_PORT, "vin": vin}
             logger.info(f"HSFZ gateway responded from {ip} (VIN: {vin or 'unknown'})")
     except Exception as e:
@@ -766,7 +846,10 @@ def discover_vehicles(timeout: float = 2.0) -> List[Dict[str, Any]]:
     for v in discover_hsfz_hosts(timeout):
         vehicles.setdefault(v["ip"], v)
 
-    return list(vehicles.values())
+    result = list(vehicles.values())
+    # Prefer vehicles that returned a VIN (real gateway, not local NIC echo)
+    result.sort(key=lambda v: (not v.get("vin"), v.get("ip", "")))
+    return result
 
 
 def discover_enet_hosts(port: int = HSFZ_PORT, timeout: float = 2.0) -> List[str]:
@@ -1169,13 +1252,13 @@ class BMWFlasher:
     def _cleanup_connection(self) -> None:
         if self.hsfz:
             self.hsfz.close()
-        if self.can_transport:
+        elif self.can_transport:
             self.can_transport.close()
         elif self.port and self.port.is_open:
             self.port.close()
-        if hasattr(self.diag_link, 'close'):
+        elif self.diag_link and hasattr(self.diag_link, 'close'):
             self.diag_link.close()
-            
+
         self.port = None
         self.can_transport = None
         self.hsfz = None
@@ -1272,6 +1355,8 @@ class BMWFlasher:
 
         except Exception as e:
             logger.error(f"Error sending UDS command: {str(e)}")
+            if isinstance(e, OSError):
+                self._mark_transport_lost()
             return None
 
     def _send_kwp_command(self, service_id: int, data: List[int]) -> Optional[bytes]:
@@ -1298,7 +1383,19 @@ class BMWFlasher:
             
         except Exception as e:
             logger.error(f"Error sending KWP command: {str(e)}")
+            if isinstance(e, OSError):
+                self._mark_transport_lost()
             return None
+    
+    def _mark_transport_lost(self):
+        """Stop background traffic after the diagnostic link drops."""
+        if not self.connected:
+            return
+        logger.warning("Diagnostic transport connection lost")
+        self.connected = False
+        if self.watchdog_timer:
+            self.watchdog_timer.cancel()
+            self.watchdog_timer = None
     
     def _start_watchdog(self):
         """Start the watchdog timer to keep the ECU awake."""
@@ -1306,6 +1403,8 @@ class BMWFlasher:
             self.watchdog_timer.cancel()
             
         def watchdog_function():
+            if not self.connected:
+                return
             # Check if we need to send tester present
             current_time = time.time()
             if current_time - self.last_activity >= 2.0:  # Send every 2 seconds of inactivity
@@ -1319,9 +1418,10 @@ class BMWFlasher:
                 self._check_battery_voltage()
                 
             # Restart timer
-            self.watchdog_timer = threading.Timer(1.0, watchdog_function)
-            self.watchdog_timer.daemon = True
-            self.watchdog_timer.start()
+            if self.connected:
+                self.watchdog_timer = threading.Timer(1.0, watchdog_function)
+                self.watchdog_timer.daemon = True
+                self.watchdog_timer.start()
             
         # Start the timer
         self.watchdog_timer = threading.Timer(1.0, watchdog_function)
@@ -1373,7 +1473,124 @@ class BMWFlasher:
         self.security_level = 0
         self.session_type = SESSION_DEFAULT
         logger.info("Disconnected from ECU")
+
+    def restore_vehicle_after_diagnostic(self) -> None:
+        """Best-effort restore after flash/backup attempts (clears dash fault warnings)."""
+        if not self.connected:
+            return
+        if self.interface == self.INTERFACE_ENET and self.hsfz:
+            gateway = HSFZ_ECU_TARGETS["ZGW (Gateway)"]
+            previous = self._set_hsfz_target(gateway)
+            try:
+                self._deactivate_flash_mode_at_target("gateway")
+            finally:
+                self._set_hsfz_target(previous)
+        self._restore_normal_communication()
     
+    @staticmethod
+    def _decode_ident_string(raw: bytes) -> Optional[str]:
+        """Decode an ECU identification string, ignoring nulls and whitespace padding."""
+        if not raw:
+            return None
+        text = raw.decode("ascii", errors="ignore").strip("\x00 \t\r\n")
+        if not text or len(text) < 3:
+            return None
+        printable = sum(1 for ch in text if ch.isprintable())
+        if printable < max(3, int(len(text) * 0.75)):
+            return None
+        return text
+
+    def _read_uds_did_raw(self, did: int) -> Optional[bytes]:
+        """Read a single UDS DID and return the raw payload bytes."""
+        response = self._send_uds_command(
+            UDS_READ_DATA_BY_IDENTIFIER,
+            [(did >> 8) & 0xFF, did & 0xFF],
+        )
+        if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
+            return bytes(response[3:])
+        return None
+
+    def _read_uds_did(self, did: int) -> Optional[str]:
+        """Read a single UDS data identifier and return its ASCII payload."""
+        raw = self._read_uds_did_raw(did)
+        return self._decode_ident_string(raw) if raw else None
+
+    def _read_uds_did_first(self, dids: List[int], log_label: str = None) -> Optional[str]:
+        """Try several DIDs and return the first non-empty identification string."""
+        for did in dids:
+            raw = self._read_uds_did_raw(did)
+            if raw is None:
+                continue
+            value = self._decode_ident_string(raw)
+            if value:
+                if log_label:
+                    logger.info(f"  {log_label} (0x{did:04X}): {value}")
+                return value
+            if log_label:
+                logger.debug(f"  {log_label} (0x{did:04X}): raw={raw.hex()}")
+        return None
+
+    @staticmethod
+    def _parse_bmw_svk(raw: bytes) -> Dict[str, str]:
+        """Extract HW/SW identifiers from a BMW current-SVK (DID 0xF101) payload."""
+        parsed: Dict[str, str] = {}
+        if not raw:
+            return parsed
+
+        markers = {
+            b"HWEL": "hw_version",
+            b"HWAP": "hw_version",
+            b"SWFL": "sw_version",
+            b"SWFF": "sw_version",
+            b"SWFK": "sw_version",
+            b"BTLD": "bootloader",
+        }
+        for marker, field in markers.items():
+            idx = 0
+            while field not in parsed:
+                found = raw.find(marker, idx)
+                if found < 0:
+                    break
+                chunk = raw[found + 4 : found + 28]
+                value = BMWFlasher._decode_ident_string(chunk)
+                if value:
+                    parsed[field] = value
+                    logger.info(f"  SVK {marker.decode()}: {value}")
+                idx = found + 4
+
+        text = raw.decode("ascii", errors="ignore").upper()
+        for family in ("MG1CP", "MG1CS", "MG1", "MD1CP", "MD1", "MEVD17"):
+            if family in text:
+                parsed["ecu_family"] = family
+                break
+
+        part_match = re.search(r"0[89]\d{9}", text)
+        if part_match:
+            parsed["bmw_part"] = part_match.group(0)
+
+        return parsed
+
+    def _read_bmw_svk_identification(self) -> Dict[str, str]:
+        """Read DID 0xF101/0xF102 and parse SVK entries for HW/SW/part numbers."""
+        info: Dict[str, str] = {}
+        for did, label in (
+            (BMW_DID_CURRENT_SVK, "current SVK"),
+            (BMW_DID_SUPPLIER_SVK, "supplier SVK"),
+        ):
+            raw = self._read_uds_did_raw(did)
+            if not raw:
+                continue
+            logger.info(f"  Read {label} (0x{did:04X}), {len(raw)} bytes")
+            info.update(self._parse_bmw_svk(raw))
+        return info
+
+    def _read_bmw_ecu_ident(self, record_id: int) -> Optional[str]:
+        """Read BMW-specific ECU identification via UDS service 0x1A."""
+        response = self._send_uds_command(UDS_READ_ECU_IDENTIFICATION, [record_id])
+        if response and response[0] == UDS_READ_ECU_IDENTIFICATION + POSITIVE_RESPONSE:
+            return self._decode_ident_string(response[2:])
+        return None
+
     def read_ecu_info(self) -> Dict:
         """Read ECU information (VIN, ECU ID, Software Version)."""
         if not self.connected and not self.connect():
@@ -1386,60 +1603,136 @@ class BMWFlasher:
             # KWP2000 ECU identification
             response = self._send_kwp_command(KWP_READ_ECU_IDENTIFICATION, [0x90])  # VIN
             if response and response[0] == KWP_READ_ECU_IDENTIFICATION + POSITIVE_RESPONSE:
-                self.vin = response[2:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['vin'] = self.vin
+                self.vin = self._decode_ident_string(response[2:])
+                if self.vin:
+                    ecu_info['vin'] = self.vin
                 
             # Read ECU ID
             response = self._send_kwp_command(KWP_READ_ECU_IDENTIFICATION, [0x92])  # ECU ID
             if response and response[0] == KWP_READ_ECU_IDENTIFICATION + POSITIVE_RESPONSE:
-                self.ecu_id = response[2:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['ecu_id'] = self.ecu_id
+                self.ecu_id = self._decode_ident_string(response[2:])
+                if self.ecu_id:
+                    ecu_info['ecu_id'] = self.ecu_id
                 
             # Read Software Version
             response = self._send_kwp_command(KWP_READ_ECU_IDENTIFICATION, [0x94])  # SW Version
             if response and response[0] == KWP_READ_ECU_IDENTIFICATION + POSITIVE_RESPONSE:
-                self.sw_version = response[2:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['sw_version'] = self.sw_version
+                self.sw_version = self._decode_ident_string(response[2:])
+                if self.sw_version:
+                    ecu_info['sw_version'] = self.sw_version
                 
             # Read Hardware Version
             response = self._send_kwp_command(KWP_READ_ECU_IDENTIFICATION, [0x93])  # HW Version
             if response and response[0] == KWP_READ_ECU_IDENTIFICATION + POSITIVE_RESPONSE:
-                self.hw_version = response[2:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['hw_version'] = self.hw_version
+                self.hw_version = self._decode_ident_string(response[2:])
+                if self.hw_version:
+                    ecu_info['hw_version'] = self.hw_version
                 
         else:  # UDS
-            # UDS Read Data By Identifier
-            # VIN is typically DID 0xF190
-            response = self._send_uds_command(UDS_READ_DATA_BY_IDENTIFIER, [0xF1, 0x90])
-            if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
-                self.vin = response[3:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['vin'] = self.vin
-                
-            # ECU ID is typically DID 0xF18A
-            response = self._send_uds_command(UDS_READ_DATA_BY_IDENTIFIER, [0xF1, 0x8A])
-            if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
-                self.ecu_id = response[3:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['ecu_id'] = self.ecu_id
-                
-            # Software Version is typically DID 0xF189
-            response = self._send_uds_command(UDS_READ_DATA_BY_IDENTIFIER, [0xF1, 0x89])
-            if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
-                self.sw_version = response[3:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['sw_version'] = self.sw_version
-                
-            # Hardware Version is typically DID 0xF191
-            response = self._send_uds_command(UDS_READ_DATA_BY_IDENTIFIER, [0xF1, 0x91])
-            if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
-                self.hw_version = response[3:].decode('ascii', errors='ignore').strip('\x00')
-                ecu_info['hw_version'] = self.hw_version
+            # VIN is usually readable in the default session.
+            self.vin = self._read_uds_did_first([0xF190], "VIN")
+            if self.vin:
+                ecu_info["vin"] = self.vin
+
+            entered_extended = False
+            try:
+                if self._enter_diagnostic_session(SESSION_EXTENDED):
+                    entered_extended = True
+                    time.sleep(0.15)
+                    logger.info("Reading ECU identification DIDs in extended session...")
+
+                    if not self.vin:
+                        self.vin = self._read_uds_did_first([0xF190], "VIN")
+                        if self.vin:
+                            ecu_info["vin"] = self.vin
+
+                    self.hw_version = self._read_uds_did_first(
+                        [0xF191, 0xF192],
+                        "hardware number",
+                    )
+                    self.sw_version = self._read_uds_did_first(
+                        [0xF189, 0xF195, 0xF193],
+                        "software version",
+                    )
+                    bmw_part = self._read_uds_did_first([0xF187], "BMW part number")
+                    bmw_sw = self._read_uds_did_first([0xF188], "BMW software number")
+                    supplier_sw = self._read_uds_did_first([0xF18A], "supplier software number")
+                    system_name = self._read_uds_did_first([0xF197], "system name")
+                    sgbd_index = self._read_uds_did_first([0xF150], "SGBD index")
+                    odx_id = self._read_uds_did_first([0xF19E], "ODX identifier")
+                    serial_no = self._read_uds_did_first([0xF18C], "ECU serial number")
+                    mfg_data = self._read_uds_did_first([0xF18B], "ECU manufacturing data")
+
+                    svk_info = self._read_bmw_svk_identification()
+                    if not self.hw_version and svk_info.get("hw_version"):
+                        self.hw_version = svk_info["hw_version"]
+                    if not self.sw_version and svk_info.get("sw_version"):
+                        self.sw_version = svk_info["sw_version"]
+
+                    self.ecu_id = (
+                        bmw_part
+                        or svk_info.get("bmw_part")
+                        or bmw_sw
+                        or supplier_sw
+                        or system_name
+                        or serial_no
+                    )
+                    if self.ecu_id:
+                        ecu_info["ecu_id"] = self.ecu_id
+                    if self.sw_version:
+                        ecu_info["sw_version"] = self.sw_version
+                    if self.hw_version:
+                        ecu_info["hw_version"] = self.hw_version
+                    if system_name:
+                        ecu_info["system_name"] = system_name
+                    if sgbd_index:
+                        ecu_info["sgbd_index"] = sgbd_index
+                    if odx_id:
+                        ecu_info["odx_id"] = odx_id
+                    if mfg_data:
+                        ecu_info["mfg_data"] = mfg_data
+                    if svk_info.get("ecu_family"):
+                        ecu_info["ecu_family"] = svk_info["ecu_family"]
+                else:
+                    logger.warning(
+                        "Could not enter extended diagnostic session for ECU identification; "
+                        "trying default session DIDs"
+                    )
+                    self.ecu_id = self._read_uds_did_first(
+                        [0xF187, 0xF188, 0xF18A, 0xF18C],
+                    )
+                    if self.ecu_id:
+                        ecu_info["ecu_id"] = self.ecu_id
+                    self.sw_version = self._read_uds_did_first([0xF189, 0xF193])
+                    if self.sw_version:
+                        ecu_info["sw_version"] = self.sw_version
+                    self.hw_version = self._read_uds_did_first([0xF191, 0xF192])
+                    if self.hw_version:
+                        ecu_info["hw_version"] = self.hw_version
+                    system_name = None
+                    sgbd_index = None
+            finally:
+                if entered_extended:
+                    self._enter_diagnostic_session(SESSION_DEFAULT)
+
+            if not self.ecu_id:
+                engine_type = self._read_bmw_ecu_ident(0x97)
+                if engine_type:
+                    self.ecu_id = engine_type
+                    ecu_info["ecu_id"] = self.ecu_id
         
-        # Determine ECU type from ECU ID
-        if self.ecu_id:
-            self.ecu_type = self._determine_ecu_type(self.ecu_id)
-            ecu_info['ecu_type'] = self.ecu_type
-            
-            # Get memory map for this ECU type
-            self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+        # Determine ECU type from available identification data
+        self.ecu_type = self._determine_ecu_type(
+            self.ecu_id or "",
+            sw_version=self.sw_version,
+            hw_version=self.hw_version,
+            system_name=ecu_info.get("system_name"),
+            sgbd_index=ecu_info.get("sgbd_index"),
+            odx_id=ecu_info.get("odx_id"),
+            ecu_family=ecu_info.get("ecu_family"),
+        )
+        ecu_info['ecu_type'] = self.ecu_type
+        self.ecu_memory_map = self._get_memory_map(self.ecu_type)
             
         # Check if we're in bootloader mode
         self.in_bootloader = self._check_bootloader_mode()
@@ -1450,30 +1743,59 @@ class BMWFlasher:
         
         return ecu_info
     
-    def _determine_ecu_type(self, ecu_id: str) -> str:
-        """Determine the ECU type from the ECU ID."""
-        ecu_id = ecu_id.upper()
-        
-        # Common BMW ECU types
-        if "MSD80" in ecu_id:
-            return "MSD80"
-        elif "MSD81" in ecu_id:
-            return "MSD81"
-        elif "MEVD17.2" in ecu_id:
+    def _default_ecu_type(self) -> str:
+        """Fallback ECU type when identification strings are unavailable."""
+        if self.interface in (self.INTERFACE_ENET, self.INTERFACE_ENET_CAN, self.INTERFACE_DOIP):
+            if self.enet_target in FLASHABLE_HSFZ_TARGETS:
+                return "MG1"
             return "MEVD17.2"
-        elif "MG1" in ecu_id:
-            return "MG1"
-        elif "MD1" in ecu_id:
-            return "MD1"
-        
-        # If we can't determine the exact type, try to match partially
-        for ecu_type in ECU_MEMORY_MAPS.keys():
-            if ecu_type in ecu_id:
-                return ecu_type
-                
-        # Default to MSD80 if we can't determine the type
-        logger.warning(f"Could not determine ECU type from ID: {ecu_id}, defaulting to MSD80")
         return "MSD80"
+
+    def _determine_ecu_type(
+        self,
+        ecu_id: str,
+        sw_version: str = None,
+        hw_version: str = None,
+        system_name: str = None,
+        sgbd_index: str = None,
+        odx_id: str = None,
+        ecu_family: str = None,
+    ) -> str:
+        """Determine the ECU type from identification strings."""
+        combined = " ".join(
+            part for part in (
+                ecu_id, sw_version, hw_version, system_name, sgbd_index, odx_id, ecu_family,
+            ) if part
+        ).upper()
+
+        if ecu_family:
+            if ecu_family.startswith("MG1"):
+                return "MG1"
+            if ecu_family.startswith("MD1"):
+                return "MD1"
+            if ecu_family.startswith("MEVD17"):
+                return "MEVD17.2"
+
+        if combined:
+            if re.search(r"MG1(C[PS][0-9A-Z]*)?", combined):
+                return "MG1"
+            if re.search(r"MD1(C[PS][0-9A-Z]*)?", combined):
+                return "MD1"
+            for candidate in ("MEVD17.2", "MSD81", "MSD80", "MG1", "MD1"):
+                if candidate in combined:
+                    return candidate
+            for ecu_type in ECU_MEMORY_MAPS.keys():
+                if ecu_type in combined:
+                    return ecu_type
+            if hw_version and re.match(r"^0281", hw_version):
+                return "MG1"
+
+        fallback = self._default_ecu_type()
+        logger.warning(
+            f"Could not determine ECU type from identification data "
+            f"(ecu_id={ecu_id!r}); defaulting to {fallback}"
+        )
+        return fallback
     
     def _get_memory_map(self, ecu_type: str) -> Dict:
         """Get the memory map for the specified ECU type."""
@@ -1500,112 +1822,460 @@ class BMWFlasher:
                 
         # If we can't determine, assume we're not in bootloader mode
         return False
+
+    def _hsfz_target_name(self) -> str:
+        for name, addr in HSFZ_ECU_TARGETS.items():
+            if addr == self.enet_target:
+                return name
+        return f"0x{self.enet_target:02X}"
+
+    def _is_flashable_target(self) -> bool:
+        if self.interface != self.INTERFACE_ENET:
+            return True
+        return self.enet_target in FLASHABLE_HSFZ_TARGETS
+
+    def _is_authenticated_flash_ecu(self) -> bool:
+        """True for ECUs that require signed/authenticated flashing (no OBD seed/key).
+
+        Bosch MG1/MD1 generations (BMW B/S-series engines, F/G platforms) use
+        signature-checked flash and do not expose classic UDS security access over
+        OBD — they are flashed via authenticated containers or bench/boot mode.
+        """
+        return (self.ecu_type or "").upper() in ("MG1", "MD1")
+
+    def _bench_workflow_message(self) -> str:
+        return (
+            f"{self.ecu_type} is an authentication-protected Bosch ECU. Reprogramming "
+            "over OBD/UDS is not possible because it does not expose security access "
+            "(0x27) and the flash is signature-checked.\n\n"
+            "Recommended workflow:\n"
+            "  1. Read the ECU on a bench in boot mode (BSL) to get the full BIN.\n"
+            "  2. Apply the iROM unlock/OBD patch to that BIN (RFTX patches it at flash time).\n"
+            "  3. Write the patched BIN back via the bench/boot-mode tool.\n"
+            "Once an unlock-patched image is on the ECU, OBD flashing may become available."
+        )
+
+    @staticmethod
+    def _describe_nrc(nrc: int) -> str:
+        return NRC_DESCRIPTIONS.get(nrc, f"NRC=0x{nrc:02X}")
+
+    def _enter_diagnostic_session(self, session: int) -> bool:
+        """Switch to the requested diagnostic session."""
+        if self.protocol == "KWP2000":
+            kwp_sessions = {
+                SESSION_DEFAULT: 0x81,
+                SESSION_EXTENDED: 0x83,
+                SESSION_PROGRAMMING: 0x85,
+            }
+            sub_function = kwp_sessions.get(session)
+            if sub_function is None:
+                return False
+            response = self._send_kwp_command(KWP_START_DIAGNOSTIC_SESSION, [sub_function])
+            if response and response[0] == KWP_START_DIAGNOSTIC_SESSION + POSITIVE_RESPONSE:
+                self.session_type = session
+                return True
+            return False
+
+        response = self._send_uds_command(UDS_DIAGNOSTIC_SESSION_CONTROL, [session])
+        if response and response[0] == UDS_DIAGNOSTIC_SESSION_CONTROL + POSITIVE_RESPONSE:
+            self.session_type = session
+            return True
+        if response and len(response) >= 3 and response[0] == NEGATIVE_RESPONSE:
+            nrc = response[2]
+            logger.warning(
+                f"Failed to enter session 0x{session:02X}: {self._describe_nrc(nrc)}"
+            )
+        return False
+
+    @staticmethod
+    def _decode_precondition_status(status: int) -> str:
+        if status == 0x00:
+            return "all preconditions met"
+        failed = [
+            description
+            for bit, description in BMW_PRECONDITION_STATUS_BITS.items()
+            if status & bit
+        ]
+        if failed:
+            return "; ".join(failed)
+        return f"unknown precondition code 0x{status:02X}"
+
+    def _set_hsfz_target(self, target: int) -> int:
+        """Temporarily route HSFZ diagnostics to another ECU address."""
+        previous = self.enet_target
+        self.enet_target = target
+        if self.hsfz:
+            self.hsfz.target = target
+        return previous
+
+    def _activate_flash_mode_at_target(self, target_name: str) -> bool:
+        """Run BMW PSdZ 'Goto FMA' flash-mode sequence on the current HSFZ target."""
+        logger.info(f"Activating flash mode on {target_name}...")
+        if not self._enter_diagnostic_session(SESSION_EXTENDED):
+            logger.warning(f"Could not enter extended session on {target_name}")
+            return False
+
+        energy = self._read_uds_did_raw(BMW_DID_ENERGY_MODE)
+        if energy is not None:
+            logger.info(f"  energy mode (0x{BMW_DID_ENERGY_MODE:04X}): {energy.hex()}")
+
+        if self._start_uds_routine(ROUTINE_SET_ENERGY_MODE, b"\x03") is None:
+            logger.warning(f"  SetEnergyModeFlash (0x{ROUTINE_SET_ENERGY_MODE:04X}) not accepted")
+        else:
+            logger.info("  SetEnergyModeFlash OK")
+
+        self._send_uds_command(UDS_CONTROL_DTC_SETTING, [0x02])
+        self._send_uds_command(UDS_COMMUNICATION_CONTROL, [0x03, 0x01])
+
+        if self._start_uds_routine(ROUTINE_SET_EXTENDED_MODE_FLASH, b"\x01") is None:
+            logger.warning(
+                f"  SetExtendedModeFlash (0x{ROUTINE_SET_EXTENDED_MODE_FLASH:04X}) not accepted"
+            )
+        else:
+            logger.info("  SetExtendedModeFlash OK")
+
+        energy = self._read_uds_did_raw(BMW_DID_ENERGY_MODE)
+        if energy is not None:
+            logger.info(f"  energy mode after FMA (0x{BMW_DID_ENERGY_MODE:04X}): {energy.hex()}")
+        return True
+
+    def _deactivate_flash_mode_at_target(self, target_name: str) -> None:
+        """Return the current HSFZ target to normal energy/communication mode."""
+        try:
+            logger.info(f"Deactivating flash mode on {target_name}...")
+            self._start_uds_routine(ROUTINE_SET_ENERGY_MODE, b"\x00")
+            self._send_uds_command(UDS_COMMUNICATION_CONTROL, [0x00, 0x01])
+            self._send_uds_command(UDS_CONTROL_DTC_SETTING, [0x01])
+            self._enter_diagnostic_session(SESSION_DEFAULT)
+        except Exception as exc:
+            logger.warning(f"Could not fully deactivate flash mode on {target_name}: {exc}")
+
+    def _prepare_gateway_for_flash(self) -> None:
+        """Activate BMW gateway flash mode (required before DME programming session)."""
+        if self.interface != self.INTERFACE_ENET or not self.hsfz:
+            return
+
+        gateway = HSFZ_ECU_TARGETS["ZGW (Gateway)"]
+        previous = self._set_hsfz_target(gateway)
+        previous_session = self.session_type
+        try:
+            logger.info(f"Preparing gateway for flash (HSFZ target 0x{gateway:02X})...")
+            self._activate_flash_mode_at_target("gateway")
+
+            status = self._start_uds_routine(ROUTINE_CHECK_PROGRAMMING_PRECONDITIONS)
+            if status is None:
+                logger.info("Gateway precondition routine not supported")
+            else:
+                result = status[0] if status else 0
+                if result == 0x00:
+                    logger.info("Gateway programming preconditions passed")
+                else:
+                    logger.warning(
+                        f"Gateway precondition status 0x{result:02X}: "
+                        f"{self._decode_precondition_status(result)}"
+                    )
+            # Leave gateway in extended flash mode — do not return to default session here.
+        finally:
+            self._set_hsfz_target(previous)
+            self.session_type = previous_session
+
+    def _disable_normal_communication(self) -> None:
+        """Silence normal bus traffic during flash (can trigger dash faults)."""
+        self._send_uds_command(UDS_COMMUNICATION_CONTROL, [0x03, 0x01])
+        self._send_uds_command(UDS_CONTROL_DTC_SETTING, [0x02])
+
+    def _restore_normal_communication(self) -> None:
+        """Re-enable vehicle communication and return to default session."""
+        if self.protocol != "UDS" or not self.connected:
+            return
+        try:
+            logger.info("Restoring normal vehicle communication...")
+            self._send_uds_command(UDS_COMMUNICATION_CONTROL, [0x00, 0x01])
+            self._send_uds_command(UDS_CONTROL_DTC_SETTING, [0x01])
+            self._enter_diagnostic_session(SESSION_DEFAULT)
+        except Exception as e:
+            logger.warning(f"Could not fully restore vehicle communication: {e}")
+
+    def _start_uds_routine(self, routine_id: int, params: bytes = b"") -> Optional[bytes]:
+        """Start a UDS routine and return the routine status record, if any."""
+        data = [0x01, (routine_id >> 8) & 0xFF, routine_id & 0xFF] + list(params)
+        response = self._send_uds_command(UDS_ROUTINE_CONTROL, data)
+        if response and response[0] == UDS_ROUTINE_CONTROL + POSITIVE_RESPONSE:
+            return response[4:] if len(response) > 4 else b""
+        return None
+
+    def _log_programming_preconditions(self) -> None:
+        """Read and log vehicle state DIDs that gate programming session entry."""
+        logger.info("Reading programming precondition signals...")
+        precondition_dids = [
+            (0xF405, "battery voltage"),
+            (0xF40D, "vehicle speed"),
+            (0xF40C, "engine RPM"),
+            (0xF186, "active diagnostic session"),
+        ]
+        for did, name in precondition_dids:
+            response = self._send_uds_command(
+                UDS_READ_DATA_BY_IDENTIFIER,
+                [(did >> 8) & 0xFF, did & 0xFF],
+            )
+            if response and response[0] == UDS_READ_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
+                logger.info(f"  {name} (0x{did:04X}): {response[3:].hex()}")
+            else:
+                logger.info(f"  {name} (0x{did:04X}): not available")
+
+    def _run_programming_precondition_routine(self, retries: int = 3) -> Optional[int]:
+        """Run BMW CheckProgrammingPreConditions routine (0x0203).
+
+        The speed/RPM signals the routine checks are read off the bus and can be
+        momentarily unavailable when the vehicle is freshly woken, so the routine
+        is retried a few times before being treated as a hard failure.
+        """
+        logger.info("Running CheckProgrammingPreConditions routine (0x0203)...")
+        result = None
+        for attempt in range(1, retries + 1):
+            status = self._start_uds_routine(ROUTINE_CHECK_PROGRAMMING_PRECONDITIONS)
+            if status is None:
+                logger.warning("Precondition routine 0x0203 not supported or rejected")
+                return None
+            result = status[0] if status else 0
+            if result == 0x00:
+                logger.info("Programming preconditions passed (routine 0x0203)")
+                return result
+            logger.warning(
+                f"Programming preconditions not met (attempt {attempt}/{retries}, "
+                f"status 0x{result:02X}): {self._decode_precondition_status(result)}"
+            )
+            if attempt < retries:
+                time.sleep(0.5)
+        logger.error(
+            f"Programming preconditions FAILED (status 0x{result:02X}): "
+            f"{self._decode_precondition_status(result)}. "
+            "Ensure ignition is fully ON (kl.15) so all modules broadcast speed=0; "
+            "engine OFF, transmission in P, vehicle stationary, charger connected."
+        )
+        return result
+
+    def _write_programming_fingerprint(self) -> bool:
+        """Write BMW programming fingerprint to DID 0xF101 (best effort)."""
+        timestamp = time.strftime("%Y%m%d%H%M%S")
+        payload = f"RFTX{timestamp}".encode("ascii")
+        response = self._send_uds_command(
+            UDS_WRITE_DATA_BY_IDENTIFIER,
+            [0xF1, 0x01] + list(payload),
+        )
+        if response and response[0] == UDS_WRITE_DATA_BY_IDENTIFIER + POSITIVE_RESPONSE:
+            logger.info("Programming fingerprint written to DID 0xF101")
+            return True
+        logger.info("Fingerprint write to 0xF101 not accepted (may require security access)")
+        return False
+
+    def _prepare_dme_flash_mode(self) -> None:
+        """Enable DME-side BMW flash mode routines before programming session entry."""
+        logger.info("Activating DME flash mode routines...")
+        if self._start_uds_routine(ROUTINE_SET_EXTENDED_MODE_FLASH, b"\x01") is not None:
+            logger.info("  DME SetExtendedModeFlash OK")
+        else:
+            logger.info("  DME SetExtendedModeFlash not supported")
+        if self._start_uds_routine(ROUTINE_SET_FLASH_MODE) is not None:
+            logger.info("  DME setFlashMode OK")
+        else:
+            logger.info("  DME setFlashMode not supported")
+        extended = self._read_uds_did_raw(BMW_DID_EXTENDED_MODE)
+        if extended is not None:
+            logger.info(f"  DME extended mode (0x{BMW_DID_EXTENDED_MODE:04X}): {extended.hex()}")
+
+    def _verify_gateway_flash_mode(self) -> None:
+        """Log gateway energy/extended mode while preparing DME (debugging aid)."""
+        if self.interface != self.INTERFACE_ENET or not self.hsfz:
+            return
+        gateway = HSFZ_ECU_TARGETS["ZGW (Gateway)"]
+        previous = self._set_hsfz_target(gateway)
+        try:
+            energy = self._read_uds_did_raw(BMW_DID_ENERGY_MODE)
+            extended = self._read_uds_did_raw(BMW_DID_EXTENDED_MODE)
+            logger.info(
+                "Gateway flash state: "
+                f"energy=0x{energy.hex() if energy else 'n/a'}, "
+                f"extended=0x{extended.hex() if extended else 'n/a'}"
+            )
+        finally:
+            self._set_hsfz_target(previous)
+
+    def _prepare_uds_programming(self, for_flash: bool = True) -> bool:
+        """Run BMW UDS pre-programming steps in extended diagnostic session."""
+        if self.interface == self.INTERFACE_ENET:
+            self._prepare_gateway_for_flash()
+            self._verify_gateway_flash_mode()
+
+        # Do not return to default session — that cancels vehicle flash mode (FMA).
+        if self.session_type != SESSION_EXTENDED:
+            if not self._enter_diagnostic_session(SESSION_EXTENDED):
+                logger.error("Failed to enter extended diagnostic session")
+                return False
+        logger.info("Entered extended diagnostic session")
+
+        if for_flash:
+            self._disable_normal_communication()
+
+        logger.info("Trying security access in extended session (pre-programming)...")
+        self._try_security_access_levels(UDS_PROGRAMMING_SECURITY_LEVELS)
+        if for_flash:
+            self._write_programming_fingerprint()
+
+        self._log_programming_preconditions()
+        precondition_status = self._run_programming_precondition_routine()
+        if precondition_status not in (None, 0x00):
+            logger.error(
+                "Cannot enter programming session until vehicle preconditions pass. "
+                "Fix the issues above, then retry."
+            )
+            return False
+
+        self._prepare_dme_flash_mode()
+        time.sleep(0.1)
+        return True
+
+    def _request_security_seed(self, request_sub: int) -> Optional[bytes]:
+        """Request a security seed for the given sub-function level."""
+        if self.protocol == "KWP2000":
+            response = self._send_kwp_command(KWP_SECURITY_ACCESS, [request_sub])
+            positive_sid = KWP_SECURITY_ACCESS + POSITIVE_RESPONSE
+        else:
+            response = self._send_uds_command(UDS_SECURITY_ACCESS, [request_sub])
+            positive_sid = UDS_SECURITY_ACCESS + POSITIVE_RESPONSE
+
+        if response and response[0] == positive_sid:
+            return response[2:]
+        if response and len(response) >= 3 and response[0] == NEGATIVE_RESPONSE:
+            nrc = response[2]
+            logger.info(
+                f"Security seed level 0x{request_sub:02X} rejected: {self._describe_nrc(nrc)}"
+            )
+        else:
+            logger.info(f"Security seed level 0x{request_sub:02X}: no valid response")
+        return None
+
+    def _try_security_access_levels(self, levels: List[int]) -> Optional[int]:
+        """Try multiple security levels; return the first that unlocks."""
+        for request_sub in levels:
+            logger.info(f"Trying security access level 0x{request_sub:02X}...")
+            if self._perform_security_access(request_sub):
+                return request_sub
+        return None
+
+    def _perform_security_access(self, request_sub: int) -> bool:
+        """Request seed and send key for the given security-access sub-function."""
+        response_sub = request_sub + 1
+        security_algorithm = self.ecu_memory_map.get("security_algorithm", "xor") if self.ecu_memory_map else "xor"
+        seed_key_length = self.ecu_memory_map.get("seed_key_length", 4) if self.ecu_memory_map else 4
+
+        seed_bytes = self._request_security_seed(request_sub)
+        if not seed_bytes:
+            return False
+
+        if len(seed_bytes) < seed_key_length:
+            seed_key_length = len(seed_bytes)
+        seed = int.from_bytes(seed_bytes, byteorder="big")
+        logger.info(f"Received seed: 0x{seed:X} ({seed_key_length} bytes)")
+
+        key = self._calculate_key(seed, security_algorithm)
+        key_bytes = key.to_bytes(seed_key_length, byteorder="big")
+
+        if self.protocol == "KWP2000":
+            response = self._send_kwp_command(KWP_SECURITY_ACCESS, [response_sub] + list(key_bytes))
+            positive_sid = KWP_SECURITY_ACCESS + POSITIVE_RESPONSE
+        else:
+            response = self._send_uds_command(UDS_SECURITY_ACCESS, [response_sub] + list(key_bytes))
+            positive_sid = UDS_SECURITY_ACCESS + POSITIVE_RESPONSE
+
+        if not response or response[0] != positive_sid:
+            logger.error("Security access denied — seed/key algorithm may be incorrect for this ECU")
+            return False
+
+        self.security_level = max(self.security_level, request_sub)
+        logger.info(f"Security access granted (level 0x{request_sub:02X})")
+        return True
     
-    def enter_programming_session(self) -> bool:
-        """Enter programming session for flashing."""
+    def enter_programming_session(self, for_flash: bool = True) -> bool:
+        """Enter programming session for flashing or backup."""
         if not self.connected and not self.connect():
             logger.error("Could not connect to ECU")
+            return False
+
+        if not self.ecu_memory_map:
+            self.ecu_memory_map = self._get_memory_map(self.ecu_type or self._default_ecu_type())
+
+        if not self._is_flashable_target():
+            logger.error(
+                f"HSFZ target {self._hsfz_target_name()} (0x{self.enet_target:02X}) "
+                "does not support ECU flashing. Reconnect with DME (Engine) 0x12."
+            )
             return False
             
         logger.info("Entering programming session...")
         
         if self.protocol == "KWP2000":
-            # KWP2000 programming session
-            response = self._send_kwp_command(KWP_START_DIAGNOSTIC_SESSION, [0x85])  # Programming session
-            if not response or response[0] != KWP_START_DIAGNOSTIC_SESSION + POSITIVE_RESPONSE:
+            if not self._enter_diagnostic_session(SESSION_PROGRAMMING):
                 logger.error("Failed to enter programming session")
                 return False
-                
-            self.session_type = SESSION_PROGRAMMING
             logger.info("Entered KWP2000 programming session")
             return True
-            
-        else:  # UDS
-            # UDS programming session
-            response = self._send_uds_command(UDS_DIAGNOSTIC_SESSION_CONTROL, [SESSION_PROGRAMMING])
-            if not response or response[0] != UDS_DIAGNOSTIC_SESSION_CONTROL + POSITIVE_RESPONSE:
-                logger.error("Failed to enter programming session")
+
+        comm_was_disabled = for_flash
+        try:
+            if not self._prepare_uds_programming(for_flash=for_flash):
                 return False
-                
-            self.session_type = SESSION_PROGRAMMING
+
+            # Enter programming session immediately after preconditions pass.
+            if not self._enter_diagnostic_session(SESSION_PROGRAMMING):
+                logger.error(
+                    "Failed to enter programming session (NRC 0x22 = conditions not correct). "
+                    "Verify: ignition ON (kl.15), engine OFF, transmission in P/N, "
+                    "vehicle stationary (0 km/h), battery charger connected (12V+). "
+                    "Gateway flash mode must be active (SetEnergyModeFlash / SetExtendedModeFlash)."
+                )
+                return False
+
             logger.info("Entered UDS programming session")
+
+            if self.security_level < SECURITY_LEVEL_PROGRAMMING:
+                logger.info("Requesting security access in programming session...")
+                unlocked = self._try_security_access_levels(UDS_PROGRAMMING_SECURITY_LEVELS)
+                if unlocked is None:
+                    logger.warning(
+                        "Could not unlock security access in programming session. "
+                        "Flash operations will likely fail without the correct Bosch seed/key algorithm."
+                    )
             return True
+        finally:
+            if comm_was_disabled and self.session_type != SESSION_PROGRAMMING:
+                self._restore_normal_communication()
     
     def security_access(self) -> bool:
         """Gain security access to the ECU for flashing."""
         if self.security_level >= SECURITY_LEVEL_PROGRAMMING:
-            return True  # Already have access
+            return True
             
         if not self.connected and not self.connect():
             logger.error("Could not connect to ECU")
             return False
-            
-        # Make sure we're in programming session
-        if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session():
-            logger.error("Could not enter programming session for security access")
+
+        if not self.ecu_memory_map:
+            self.ecu_memory_map = self._get_memory_map(self.ecu_type or self._default_ecu_type())
+
+        if self.session_type != SESSION_PROGRAMMING:
+            if not self.enter_programming_session():
+                return False
+            return self.security_level >= SECURITY_LEVEL_PROGRAMMING
+
+        levels = UDS_PROGRAMMING_SECURITY_LEVELS if self.protocol == "UDS" else [0x01]
+        logger.info("Requesting programming security access...")
+        unlocked = self._try_security_access_levels(levels)
+        if unlocked is None:
             return False
-            
-        logger.info("Requesting security access...")
-        
-        # Get the security algorithm and seed key length from the memory map
-        security_algorithm = self.ecu_memory_map.get("security_algorithm", "xor")
-        seed_key_length = self.ecu_memory_map.get("seed_key_length", 2)
-        
-        if self.protocol == "KWP2000":
-            # KWP2000 security access
-            # Request seed
-            response = self._send_kwp_command(KWP_SECURITY_ACCESS, [0x01])  # Request seed
-            if not response or response[0] != KWP_SECURITY_ACCESS + POSITIVE_RESPONSE:
-                logger.error("Failed to request seed")
-                return False
-                
-            # Extract seed
-            seed_bytes = response[2:2+seed_key_length]
-            seed = int.from_bytes(seed_bytes, byteorder='big')
-            logger.info(f"Received seed: 0x{seed:X}")
-            
-            # Calculate key from seed
-            key = self._calculate_key(seed, security_algorithm)
-            logger.info(f"Calculated key: 0x{key:X}")
-            
-            # Send key
-            key_bytes = key.to_bytes(seed_key_length, byteorder='big')
-            response = self._send_kwp_command(KWP_SECURITY_ACCESS, [0x02] + list(key_bytes))
-            if not response or response[0] != KWP_SECURITY_ACCESS + POSITIVE_RESPONSE:
-                logger.error("Security access denied")
-                return False
-                
-            self.security_level = SECURITY_LEVEL_PROGRAMMING
-            logger.info("Security access granted")
-            return True
-            
-        else:  # UDS
-            # UDS security access
-            # Request seed
-            response = self._send_uds_command(UDS_SECURITY_ACCESS, [0x01])  # Request seed
-            if not response or response[0] != UDS_SECURITY_ACCESS + POSITIVE_RESPONSE:
-                logger.error("Failed to request seed")
-                return False
-                
-            # Extract seed
-            seed_bytes = response[2:2+seed_key_length]
-            seed = int.from_bytes(seed_bytes, byteorder='big')
-            logger.info(f"Received seed: 0x{seed:X}")
-            
-            # Calculate key from seed
-            key = self._calculate_key(seed, security_algorithm)
-            logger.info(f"Calculated key: 0x{key:X}")
-            
-            # Send key
-            key_bytes = key.to_bytes(seed_key_length, byteorder='big')
-            response = self._send_uds_command(UDS_SECURITY_ACCESS, [0x02] + list(key_bytes))
-            if not response or response[0] != UDS_SECURITY_ACCESS + POSITIVE_RESPONSE:
-                logger.error("Security access denied")
-                return False
-                
-            self.security_level = SECURITY_LEVEL_PROGRAMMING
-            logger.info("Security access granted")
-            return True
+
+        self.security_level = SECURITY_LEVEL_PROGRAMMING
+        return True
     
     def _calculate_key(self, seed: int, algorithm: str) -> int:
         """Calculate the security access key from the seed using the specified algorithm."""
@@ -1642,13 +2312,30 @@ class BMWFlasher:
         if not self.ecu_memory_map:
             self.ecu_memory_map = self._get_memory_map(self.ecu_type)
             
-        # Make sure we're in programming session
-        if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session():
-            raise RuntimeError("Could not enter programming session for backup")
-            
-        # Get security access if needed
-        if self.security_level < SECURITY_LEVEL_PROGRAMMING and not self.security_access():
-            raise RuntimeError("Could not get security access for backup")
+        # Preferred path: read memory directly in the extended session without a
+        # programming session or security access. This probe is non-disruptive
+        # (no gateway flash mode, no communication disable) so it won't trigger
+        # dashboard faults.
+        readonly_ok = self._probe_readonly_backup()
+
+        if not readonly_ok:
+            # For authentication-protected ECUs (MG1/MD1) the classic programming
+            # path cannot work over OBD and only disrupts the vehicle (dash faults),
+            # so stop here with bench guidance instead of running it.
+            if self._is_authenticated_flash_ecu():
+                self._restore_normal_communication()
+                raise RuntimeError(self._bench_workflow_message())
+
+            # Older ECUs (MEVD17/MSD): fall back to programming session + security.
+            if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session(for_flash=False):
+                raise RuntimeError("Could not enter programming session for backup")
+
+            if self.security_level < SECURITY_LEVEL_PROGRAMMING and not self.security_access():
+                raise RuntimeError(
+                    "Could not get security access for backup. This ECU likely requires "
+                    "the manufacturer seed/key (or bench/boot-mode access) that this tool "
+                    "does not implement."
+                )
             
         # Create a backup filename based on VIN and date
         if not backup_path:
@@ -1719,22 +2406,70 @@ class BMWFlasher:
             return response[6:]
             
         else:  # UDS
-            # UDS read memory by address
-            # Format: [address format (1 byte), address (variable), size format (1 byte), size (variable)]
-            addr_format = 0x24  # 4 bytes
-            addr_bytes = address.to_bytes(4, byteorder='big')
-            size_format = 0x11  # 1 byte
-            size_bytes = size.to_bytes(1, byteorder='big')
-            
-            response = self._send_uds_command(UDS_READ_MEMORY_BY_ADDRESS, 
-                                             [addr_format] + list(addr_bytes) + [size_format] + list(size_bytes))
-            
-            if not response or response[0] != UDS_READ_MEMORY_BY_ADDRESS + POSITIVE_RESPONSE:
+            data, _ = self._read_memory_by_address(address, size)
+            if data is None:
                 logger.error(f"Failed to read memory at 0x{address:X}")
-                return None
-                
-            # Extract data (skip service ID)
-            return response[1:]
+            return data
+
+    @staticmethod
+    def _response_nrc(response: Optional[bytes]) -> Optional[int]:
+        """Return the negative-response code from a UDS/KWP response, if any."""
+        if response and len(response) >= 3 and response[0] == NEGATIVE_RESPONSE:
+            return response[2]
+        return None
+
+    def _read_memory_by_address(
+        self, address: int, size: int
+    ) -> Tuple[Optional[bytes], Optional[int]]:
+        """UDS ReadMemoryByAddress (0x23). Returns (data, nrc).
+
+        Uses a correct addressAndLengthFormatIdentifier: high nibble = number of
+        size bytes (2), low nibble = number of address bytes (4) -> 0x24.
+        """
+        alfid = 0x24
+        addr_bytes = address.to_bytes(4, byteorder="big")
+        size_bytes = size.to_bytes(2, byteorder="big")
+        response = self._send_uds_command(
+            UDS_READ_MEMORY_BY_ADDRESS,
+            [alfid] + list(addr_bytes) + list(size_bytes),
+        )
+        if response and response[0] == UDS_READ_MEMORY_BY_ADDRESS + POSITIVE_RESPONSE:
+            return bytes(response[1:]), None
+        return None, self._response_nrc(response)
+
+    def _probe_readonly_backup(self) -> bool:
+        """Check whether memory can be read without a programming session/security.
+
+        Some BMW ECUs allow ReadMemoryByAddress (0x23) in the extended diagnostic
+        session. MG1/MD1 typically deny this (NRC 0x33/0x7F) because flash content
+        is authentication-protected, in which case an OBD backup is not possible.
+        Returns True if a small probe read succeeds.
+        """
+        if self.protocol != "UDS" or not self.ecu_memory_map:
+            return False
+
+        if self.session_type != SESSION_EXTENDED:
+            if not self._enter_diagnostic_session(SESSION_EXTENDED):
+                logger.info("Read-only probe: could not enter extended session")
+                return False
+
+        probe_addr = self.ecu_memory_map.get("flash_start", 0x800000)
+        logger.info(
+            f"Probing read-only memory access at 0x{probe_addr:X} "
+            "(ReadMemoryByAddress 0x23, no security)..."
+        )
+        data, nrc = self._read_memory_by_address(probe_addr, 0x10)
+        if data:
+            logger.info("Read-only memory access available — backup can proceed without security")
+            return True
+
+        if nrc is not None:
+            logger.info(
+                f"Read-only memory access denied (NRC 0x{nrc:02X}: {self._describe_nrc(nrc)})"
+            )
+        else:
+            logger.info("Read-only memory access not available (no valid response)")
+        return False
     
     def flash_ecu(self, flash_file: str, progress_callback: Callable = None) -> bool:
         """Flash the ECU with the specified file."""
@@ -1749,6 +2484,11 @@ class BMWFlasher:
         if not self.ecu_memory_map:
             self.ecu_memory_map = self._get_memory_map(self.ecu_type)
             
+        # Authentication-protected ECUs (MG1/MD1) cannot be flashed over OBD and the
+        # programming sequence only disrupts the vehicle — stop early with guidance.
+        if self._is_authenticated_flash_ecu():
+            raise RuntimeError(self._bench_workflow_message())
+
         # Make sure we're in programming session
         if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session():
             raise RuntimeError("Could not enter programming session for flashing")
@@ -1762,6 +2502,19 @@ class BMWFlasher:
         # Read the flash file
         with open(flash_file, 'rb') as f:
             flash_data = f.read()
+
+        generation = detect_irom(flash_data)
+        if generation:
+            logger.info(f"iROM image detected: {generation}")
+            for key, value in describe_irom(flash_data).items():
+                if key != "generation" and value:
+                    logger.info(f"  iROM {key}: {value}")
+            patched_data, patch_logs = patch_irom(flash_data)
+            for line in patch_logs:
+                logger.info(f"  iROM patch: {line}")
+            flash_data = patched_data
+        else:
+            logger.info("Not a recognized iROM image — flashing file as-is (no unlock patch applied)")
             
         # Verify file size
         if len(flash_data) > self.ecu_memory_map["flash_size"]:
@@ -2014,16 +2767,11 @@ class BMWFlasher:
         logger.info("Resetting ECU...")
         
         if self.protocol == "KWP2000":
-            # KWP2000 ECU reset
-            response = self._send_kwp_command(KWP_ECU_RESET, [0x01])  # Hard reset
-            # We don't expect a response since the ECU will reset
-            return True
-            
+            self._send_kwp_command(KWP_ECU_RESET, [0x01])  # Hard reset
         else:  # UDS
-            # UDS ECU reset
-            response = self._send_uds_command(UDS_ECU_RESET, [0x01])  # Hard reset
-            # We don't expect a response since the ECU will reset
-            return True
+            self._send_uds_command(UDS_ECU_RESET, [0x01])  # Hard reset
+        self._mark_transport_lost()
+        return True
     
     def read_dtcs(self) -> List[Dict]:
         """Read Diagnostic Trouble Codes (DTCs) from the ECU."""

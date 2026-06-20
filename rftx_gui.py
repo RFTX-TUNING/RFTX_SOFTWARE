@@ -8,8 +8,9 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS
+from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS, FLASHABLE_HSFZ_TARGETS
 from tune_matcher import TuneMatcher
+from bmw_irom_patcher import detect_irom, describe_irom, patch_irom
 import logging
 
 # Configure logging
@@ -55,14 +56,20 @@ class FlasherThread(QThread):
                 self.status.emit("Backing up ECU...")
                 def progress_callback(percent):
                     self.progress.emit(percent)
-                backup_file = self.flasher.backup_ecu(self.kwargs.get("backup_path"), progress_callback)
-                self.finished.emit(True, f"Backup saved to {backup_file}", {})
+                try:
+                    backup_file = self.flasher.backup_ecu(self.kwargs.get("backup_path"), progress_callback)
+                    self.finished.emit(True, f"Backup saved to {backup_file}", {})
+                finally:
+                    self.flasher.restore_vehicle_after_diagnostic()
             elif self.operation == "flash":
                 self.status.emit("Flashing ECU... Monitor the progress bar. Do not disconnect the cable or power during flashing.")
                 def progress_callback(percent):
                     self.progress.emit(percent)
-                self.flasher.flash_ecu(self.kwargs.get("flash_file"), progress_callback)
-                self.finished.emit(True, "Flash completed successfully", {})
+                try:
+                    self.flasher.flash_ecu(self.kwargs.get("flash_file"), progress_callback)
+                    self.finished.emit(True, "Flash completed successfully", {})
+                finally:
+                    self.flasher.restore_vehicle_after_diagnostic()
             elif self.operation == "read_dtcs":
                 self.status.emit("Reading DTCs...")
                 dtcs = self.flasher.read_dtcs()
@@ -82,6 +89,7 @@ class RFTXMainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.flasher = BMWFlasher()
+        os.makedirs("tunes", exist_ok=True)
         self.tune_matcher = TuneMatcher(tunes_directory="tunes")
         self.init_ui()
         self.setup_logging()
@@ -208,6 +216,9 @@ class RFTXMainWindow(QMainWindow):
         self.enet_target_combo = QComboBox()
         for name, addr in HSFZ_ECU_TARGETS.items():
             self.enet_target_combo.addItem(f"{name} (0x{addr:02X})", addr)
+        dme_index = self.enet_target_combo.findData(HSFZ_ECU_TARGETS["DME (Engine)"])
+        if dme_index >= 0:
+            self.enet_target_combo.setCurrentIndex(dme_index)
         self.enet_target_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
         self.discover_enet_button = QPushButton("Discover")
         self.discover_enet_button.setStyleSheet(button_style)
@@ -620,25 +631,34 @@ class RFTXMainWindow(QMainWindow):
         self.thread = None
         if success:
             self.ecu_info = data
-            self.ecu_info_labels["VIN"].setText(self.ecu_info.get('vin', 'Unknown'))
-            self.ecu_info_labels["ECU ID"].setText(self.ecu_info.get('ecu_id', 'Unknown'))
-            self.ecu_info_labels["Software Version"].setText(self.ecu_info.get('sw_version', 'Unknown'))
-            self.ecu_info_labels["Hardware Version"].setText(self.ecu_info.get('hw_version', 'Unknown'))
-            self.ecu_info_labels["ECU Type"].setText(self.ecu_info.get('ecu_type', 'Unknown'))
+            self.ecu_info_labels["VIN"].setText(self.ecu_info.get('vin') or 'Unknown')
+            self.ecu_info_labels["ECU ID"].setText(self.ecu_info.get('ecu_id') or 'Unknown')
+            self.ecu_info_labels["Software Version"].setText(self.ecu_info.get('sw_version') or 'Unknown')
+            self.ecu_info_labels["Hardware Version"].setText(self.ecu_info.get('hw_version') or 'Unknown')
+            ecu_type_display = self.ecu_info.get('ecu_type') or 'Unknown'
+            system_name = self.ecu_info.get('system_name')
+            if system_name and system_name.upper() not in ecu_type_display.upper():
+                ecu_type_display = f"{ecu_type_display} ({system_name})"
+            self.ecu_info_labels["ECU Type"].setText(ecu_type_display)
             self.ecu_info_labels["Bootloader Mode"].setText(str(self.ecu_info.get('in_bootloader', False)))
-            tunes = self.tune_matcher.find_matching_tunes(
-                self.ecu_info.get('vin', ''),
-                self.ecu_info.get('ecu_id', ''),
-                self.ecu_info.get('sw_version', '')
-            )
+            try:
+                tunes = self.tune_matcher.find_matching_tunes(
+                    self.ecu_info.get('vin') or '',
+                    self.ecu_info.get('ecu_id') or '',
+                    self.ecu_info.get('sw_version') or '',
+                    ecu_type=self.ecu_info.get('ecu_type'),
+                )
+            except Exception as e:
+                logger.error(f"Tune matching failed: {e}")
+                tunes = []
             self.tune_list.clear()
             if not tunes:
-                self.tune_list.append("No matching tunes found")
+                self.tune_list.setPlainText("No matching tunes found")
             else:
-                for tune in tunes:
-                    self.tune_list.append(
-                        f"{tune['tune_type']} ({tune['match_confidence']}%): {tune['full_path']}"
-                    )
+                self.tune_list.setPlainText("\n".join(
+                    f"{tune['tune_type']} ({tune['match_confidence']}%): {tune['full_path']}"
+                    for tune in tunes
+                ))
         else:
             QMessageBox.critical(self, "Error", message)
 
@@ -651,13 +671,50 @@ class RFTXMainWindow(QMainWindow):
             if not os.path.exists(file_name) or os.path.getsize(file_name) == 0:
                 QMessageBox.critical(self, "Error", "Invalid or empty .bin file")
                 return
-            self.selected_file_label.setText(f"Selected: {os.path.basename(file_name)}")
+            with open(file_name, "rb") as f:
+                bin_preview = f.read()
+            generation = detect_irom(bin_preview)
+            label = os.path.basename(file_name)
+            if generation:
+                meta = describe_irom(bin_preview)
+                details = [f"Detected: {generation}"]
+                for key in ("firmware_version", "engine", "chassis"):
+                    if meta.get(key):
+                        details.append(f"{key.replace('_', ' ').title()}: {meta[key]}")
+                patched, logs = patch_irom(bin_preview)
+                if patched != bin_preview:
+                    details.append("Unlock/OBD patch will be applied at flash time")
+                elif any("already applied" in line for line in logs):
+                    details.append("Unlock/OBD patch already present in file")
+                label += f" [{generation}]"
+                QMessageBox.information(
+                    self,
+                    "iROM Tune Detected",
+                    "\n".join(details)
+                    + "\n\nThis patches the flash image (unlock + OBD bypass). "
+                    "It is not the live diagnostic seed/key used during UDS security access.",
+                )
+            self.selected_file_label.setText(f"Selected: {label}")
             self.flash_button.setEnabled(True)
             self.selected_file = file_name
         else:
             self.selected_file_label.setText("No file selected")
             self.flash_button.setEnabled(False)
             self.selected_file = None
+
+    def _require_flashable_target(self) -> bool:
+        if self.flasher.interface != BMWFlasher.INTERFACE_ENET:
+            return True
+        if self.flasher.enet_target in FLASHABLE_HSFZ_TARGETS:
+            return True
+        QMessageBox.critical(
+            self,
+            "Wrong ECU Target",
+            "Flash and backup require the DME (Engine) target at 0x12.\n\n"
+            f"You are connected to 0x{self.flasher.enet_target:02X}. "
+            "Disconnect, select DME (Engine), and reconnect before flashing.",
+        )
+        return False
 
     def on_flash_clicked(self):
         if self.thread and self.thread.isRunning():
@@ -669,10 +726,17 @@ class RFTXMainWindow(QMainWindow):
         if not hasattr(self, 'selected_file') or not self.selected_file:
             QMessageBox.critical(self, "Error", "Please select a .bin file first")
             return
+        if not self._require_flashable_target():
+            return
         reply = QMessageBox.warning(
-            self, "Battery Warning",
-            "Ensure your vehicle's battery is fully charged or connected to a 12V+ charger. "
-            "Power loss during flashing can damage the ECU. Do you want to proceed?",
+            self, "Programming Preconditions",
+            "Before flashing, confirm:\n\n"
+            "• Ignition ON (do not start the engine)\n"
+            "• Engine OFF / not idling\n"
+            "• Vehicle in Park, stationary (0 km/h)\n"
+            "• Battery on a stable 12V+ charger\n\n"
+            "Power loss or wrong conditions during flash can damage the ECU.\n"
+            "Do you want to proceed?",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
         if reply == QMessageBox.Yes:
@@ -690,6 +754,8 @@ class RFTXMainWindow(QMainWindow):
             return
         if not self.flasher.connected:
             QMessageBox.warning(self, "Error", "Please connect to the ECU first")
+            return
+        if not self._require_flashable_target():
             return
         file_name, _ = QFileDialog.getSaveFileName(self, "Save Backup File", "", "Binary Files (*.bin)")
         if file_name:
@@ -767,7 +833,14 @@ class RFTXMainWindow(QMainWindow):
         if success:
             QMessageBox.information(self, "Success", message)
         else:
-            QMessageBox.critical(self, "Error", message)
+            detail = message
+            if "programming session" in message.lower() or "precondition" in message.lower():
+                detail += (
+                    "\n\nIf the dashboard showed chassis/drivetrain warnings, "
+                    "turn ignition fully OFF, wait 30 seconds, then restart — "
+                    "they should clear once normal communication is restored."
+                )
+            QMessageBox.critical(self, "Error", detail)
 
     def closeEvent(self, event):
         self.flasher.disconnect()

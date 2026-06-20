@@ -19,8 +19,15 @@ class TuneMatcher:
         
     def scan_available_tunes(self) -> List[str]:
         """Scan the tunes directory for available zip files."""
-        self.available_tunes = [f for f in os.listdir(self.tunes_directory) 
-                               if f.endswith('.zip') and os.path.isfile(os.path.join(self.tunes_directory, f))]
+        if not os.path.isdir(self.tunes_directory):
+            logger.warning(f"Tunes directory not found: {self.tunes_directory}")
+            self.available_tunes = []
+            return self.available_tunes
+
+        self.available_tunes = [
+            f for f in os.listdir(self.tunes_directory)
+            if f.endswith('.zip') and os.path.isfile(os.path.join(self.tunes_directory, f))
+        ]
         logger.info(f"Found {len(self.available_tunes)} tune packages: {', '.join(self.available_tunes)}")
         return self.available_tunes
     
@@ -55,13 +62,22 @@ class TuneMatcher:
                 return None
         return None
     
-    def find_matching_tunes(self, vin: str, ecu_id: str, sw_version: str) -> List[Dict]:
+    def find_matching_tunes(
+        self,
+        vin: str,
+        ecu_id: str,
+        sw_version: str,
+        ecu_type: str = None,
+    ) -> List[Dict]:
         """Find tunes that match the car's ECU information."""
         matching_tunes = []
         
         # Extract ECU type and engine code
-        ecu_type = self._extract_ecu_type(ecu_id)
-        engine_code = self._extract_engine_code(ecu_id, sw_version)
+        ecu_type = (ecu_type or self._extract_ecu_type(ecu_id)).upper()
+        engine_code = self._extract_engine_code(
+            f"{ecu_id or ''} {ecu_type or ''}",
+            sw_version,
+        )
         
         logger.info(f"Searching for tunes matching ECU type: {ecu_type}, Engine: {engine_code}")
         
@@ -137,7 +153,7 @@ class TuneMatcher:
         ]
         
         # Check in both ECU ID and software version
-        combined = ecu_id + " " + sw_version
+        combined = f"{ecu_id or ''} {sw_version or ''}"
         
         for pattern in engine_patterns:
             if re.search(pattern, combined, re.IGNORECASE):

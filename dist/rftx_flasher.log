@@ -76,3 +76,5 @@
 2018-02-19 00:20:36,533 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
 2018-02-19 00:20:36,533 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
 2018-02-19 00:20:36,534 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 09:41:46,484 - RFTX - INFO - Disconnected from ECU
+2026-06-19 09:41:46,485 - RFTX.TuneMatcher - INFO - Cleaned up temporary files

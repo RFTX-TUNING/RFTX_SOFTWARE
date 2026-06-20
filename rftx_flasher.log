@@ -62,3 +62,1744 @@
 2026-06-19 00:53:44,334 - RFTX - ERROR - No suitable COM ports found
 2026-06-19 00:53:44,334 - RFTX - ERROR - Failed to connect to ECU
 2026-06-19 00:54:26,429 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.45.107:6801: [WinError 10065] A socket operation was attempted to an unreachable host
+2026-06-19 09:35:50,528 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 09:35:52,534 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 09:35:52,534 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:35:52,534 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:35:52,538 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:36:08,059 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 09:36:13,119 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 09:36:15,123 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 09:36:15,124 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:36:15,124 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:36:15,126 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:36:15,127 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:36:24,157 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.17.238:6801: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 09:36:31,128 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 09:36:31,129 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 09:36:31,132 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:31,132 - RFTX - INFO - UDS protocol detected
+2026-06-19 09:36:31,134 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 09:36:32,388 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:32,391 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:32,394 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:32,395 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:36:32,397 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:32,398 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:36:32,398 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 09:36:32,400 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:36:32,401 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:36:32,402 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 09:36:32,402 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 09:36:32,404 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 09:37:47,440 - RFTX - ERROR - Failed to connect to DoIP at 169.254.45.107:13400: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 09:38:00,174 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 09:38:02,175 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 09:38:02,175 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:38:02,176 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:38:02,176 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:38:02,177 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:38:26,573 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 09:38:28,580 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 09:38:28,581 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:38:28,581 - RFTX - INFO - HSFZ gateway responded from 169.254.17.238 (VIN: unknown)
+2026-06-19 09:38:28,582 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:38:28,582 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: DIAGADR10BMWMAC001A37EAD31FBMWVINWBA2F9C39HV665041)
+2026-06-19 09:38:39,220 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 09:38:39,221 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 09:38:39,223 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:39,224 - RFTX - INFO - UDS protocol detected
+2026-06-19 09:38:39,225 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 09:38:40,417 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:40,424 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:40,428 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:40,429 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:38:40,431 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:40,432 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:38:40,432 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 09:38:40,434 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 09:38:40,435 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 09:38:40,435 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 09:38:40,435 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 09:38:40,438 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:00:26,038 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:00:28,053 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:00:28,054 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:00:38,469 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:00:38,469 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:00:38,472 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:38,503 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:00:38,505 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:00:40,526 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:42,566 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:44,603 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:46,649 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:48,698 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:50,747 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:51,788 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:51,945 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:51,974 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:52,003 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:00:52,005 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:52,033 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:00:52,033 - RFTX - WARNING - Could not determine ECU type from ID: , defaulting to MSD80
+2026-06-19 10:00:52,035 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:52,063 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:00:52,064 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:00:52,064 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:00:52,066 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:00:52,067 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:00:52,067 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:00:54,813 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:56,863 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:00:58,901 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:00,939 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:02,981 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:05,026 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:07,078 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:09,123 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:11,174 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:13,219 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:15,275 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:17,331 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:19,377 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:21,433 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:23,484 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:25,541 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:27,645 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:29,690 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:31,732 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:33,775 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:35,833 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:37,891 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:39,942 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:42,000 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:44,040 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:46,075 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:48,124 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:50,164 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:52,215 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:54,257 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:56,295 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:58,348 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:59,235 - RFTX - INFO - Entering programming session...
+2026-06-19 10:01:59,239 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:01:59,265 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 10:01:59,265 - RFTX - ERROR - Failed to enter programming session
+2026-06-19 10:02:01,409 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:03,454 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:05,512 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:07,569 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:09,612 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:11,670 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:13,717 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:15,761 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:17,815 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:19,847 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:20,288 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:02:20,288 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:02:20,291 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:20,292 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:02:20,293 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:02:21,583 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:21,587 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:21,590 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:21,590 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:02:21,593 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:21,593 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:02:21,594 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 10:02:21,597 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:21,597 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:02:21,597 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 10:02:21,598 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:02:21,599 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:02:21,600 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:02:21,601 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:02:24,299 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:26,317 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:28,341 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:30,359 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:32,368 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:34,390 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:36,411 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:38,423 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:40,450 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:42,458 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:44,472 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:46,498 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:48,515 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:50,523 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:52,536 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:54,546 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:56,549 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:02:58,576 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:00,597 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:02,610 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:04,632 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:06,649 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:08,661 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:10,668 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:12,697 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:14,461 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:03:14,708 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:16,467 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:03:16,470 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:03:16,470 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:03:16,728 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:18,738 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:20,756 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:22,771 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:24,805 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:26,547 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:03:26,548 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:03:26,550 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:26,550 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:03:26,551 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:03:27,797 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:27,800 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:27,803 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:27,803 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:27,806 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:27,806 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:27,806 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 10:03:27,809 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:27,810 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:27,810 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 10:03:27,811 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:03:27,812 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:03:27,812 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:03:27,813 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:03:30,568 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:32,580 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:34,598 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:36,618 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:38,630 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:39,208 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:03:39,209 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:03:39,213 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:39,217 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:03:39,218 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x40)
+2026-06-19 10:03:40,764 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:40,774 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:40,782 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:40,786 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:40,793 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:40,795 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:40,796 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 10:03:40,800 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:40,802 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:03:40,803 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 10:03:40,803 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:03:40,804 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:03:40,805 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:03:40,805 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:03:43,248 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:45,276 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:47,080 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:03:47,081 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:03:47,083 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:49,312 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:52,079 - RFTX - ERROR - No HSFZ response received
+2026-06-19 10:03:52,083 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:54,314 - RFTX - ERROR - No HSFZ response received
+2026-06-19 10:03:55,317 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:57,085 - RFTX - ERROR - No HSFZ response received
+2026-06-19 10:03:57,085 - RFTX - INFO - Trying KWP2000 protocol...
+2026-06-19 10:03:57,088 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:03:58,590 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:03:58,591 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:03:58,614 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:03:58,620 - RFTX - ERROR - Failed to establish communication with ECU
+2026-06-19 10:04:00,629 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:01,639 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:02,639 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:03,642 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:03,642 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:03,643 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:04,643 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:04,645 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:04,645 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:05,645 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:05,646 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:05,646 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:06,660 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:06,661 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:06,662 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:07,678 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:07,678 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:07,679 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:08,685 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:08,686 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:08,686 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:09,691 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:09,692 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:09,692 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:10,704 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:10,705 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:10,705 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:11,719 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:11,719 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:11,720 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:12,726 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:12,726 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:12,727 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:13,729 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:13,730 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:13,730 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:14,745 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:14,746 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:14,746 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:15,761 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:15,761 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:15,762 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:16,761 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:16,762 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:16,762 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:17,765 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:17,766 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:17,766 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:18,768 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:18,770 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:18,771 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:19,784 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:19,785 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:19,785 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:20,787 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:20,788 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:20,788 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:21,787 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:21,788 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:21,788 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:22,791 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:22,792 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:22,792 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:23,805 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:23,806 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:23,806 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:24,809 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:24,810 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:24,810 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:25,318 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:04:25,820 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:25,821 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:25,821 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:26,825 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:26,826 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:26,827 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:27,326 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:04:27,329 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:04:27,329 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:04:27,839 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:27,840 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:27,840 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:28,842 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:28,842 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:28,843 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:29,849 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:29,851 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:29,852 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:30,863 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:30,864 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:30,864 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:31,868 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:31,869 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:31,869 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:32,196 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:04:32,197 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:04:32,702 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:32,702 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:04:32,703 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:04:33,974 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:33,981 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:33,984 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:33,984 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:04:33,987 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:33,987 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:04:33,987 - RFTX - WARNING - Could not determine ECU type from ID: 	, defaulting to MSD80
+2026-06-19 10:04:33,990 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:33,990 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:04:33,991 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=	, SW=None, HW=None
+2026-06-19 10:04:33,991 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:04:33,992 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:04:33,992 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:04:33,993 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:04:36,721 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:38,749 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:40,781 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:42,793 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:43,043 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:04:44,813 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:45,052 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:04:45,053 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:04:45,054 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:04:46,839 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:48,849 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:50,873 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:04:54,816 - RFTX - ERROR - Failed to connect to DoIP at 169.254.45.107:13400: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 10:04:54,817 - RFTX - ERROR - DoIP send/receive error: [WinError 10038] An operation was attempted on something that is not a socket
+2026-06-19 10:04:55,820 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:56,835 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:57,838 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:58,842 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:58,843 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:58,843 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:04:59,847 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:59,848 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:04:59,848 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:00,850 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:00,851 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:00,851 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:01,861 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:01,862 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:01,862 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:02,866 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:02,867 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:02,867 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:03,883 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:03,884 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:03,884 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:04,901 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:04,901 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:04,902 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:05,204 - RFTX - ERROR - Failed to connect to ENET CAN bridge at 169.254.45.107:6802: [WinError 10061] No connection could be made because the target machine actively refused it
+2026-06-19 10:05:05,913 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:05,914 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:05,915 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:06,923 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:06,923 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:06,924 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:07,939 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:07,940 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:07,940 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:08,943 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:08,944 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:08,944 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:09,954 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:09,955 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:09,955 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:10,958 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:10,959 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:10,959 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:11,959 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:11,960 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:11,960 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:12,966 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:12,967 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:12,968 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:13,966 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:13,967 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:13,968 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:14,983 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:14,983 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:14,984 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:15,987 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:15,987 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:15,988 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:17,000 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:17,001 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:17,001 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:18,003 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:18,004 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:18,004 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:19,018 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:19,019 - RFTX - ERROR - Not connected to ECU
+2026-06-19 10:05:19,020 - RFTX - WARNING - Low battery voltage: 0.0V
+2026-06-19 10:05:19,633 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:05:19,634 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:05:19,636 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:19,671 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:05:19,672 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:05:20,819 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:20,973 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:21,004 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:21,031 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:05:21,034 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:21,061 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:05:21,062 - RFTX - WARNING - Could not determine ECU type from ID: , defaulting to MSD80
+2026-06-19 10:05:21,065 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:21,091 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:05:21,091 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:05:21,091 - RFTX - INFO - ECU Type: MSD80, Bootloader Mode: False
+2026-06-19 10:05:21,092 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: UNKNOWN, Engine: UNKNOWN
+2026-06-19 10:05:21,093 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:05:21,093 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:05:23,695 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:25,745 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:27,808 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:29,867 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:31,913 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:33,955 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:36,006 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:38,060 - RFTX - WARNING - Received HSFZ control word 0x0002, expected diagnostic response
+2026-06-19 10:05:38,846 - RFTX - INFO - Disconnected from ECU
+2026-06-19 10:05:38,847 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 10:12:45,796 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:12:47,811 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:12:47,815 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:12:53,719 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:12:53,720 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:12:53,754 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:12:53,755 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:12:55,345 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,375 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,405 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,434 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:12:55,464 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,494 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,524 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,554 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:12:55,554 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:12:55,584 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:12:55,585 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:12:55,585 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:12:55,586 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:12:55,587 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:12:55,588 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:13:38,041 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:13:38,042 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:13:38,045 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:13:38,047 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:13:41,749 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,752 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,757 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,760 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,762 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,765 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:13:41,769 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,771 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,774 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,777 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:13:41,778 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:13:41,779 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:41,780 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-19 10:13:41,780 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:13:41,781 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:13:41,782 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:13:41,782 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:13:53,414 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:13:53,414 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:13:53,425 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:13:53,427 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x40)
+2026-06-19 10:13:54,833 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,840 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,855 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,864 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,870 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,877 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:13:54,884 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,891 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,896 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,903 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:13:54,904 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:13:54,911 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:13:54,911 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-19 10:13:54,912 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:13:54,912 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:13:54,913 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:13:54,913 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:14:12,009 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:14:12,010 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:14:12,040 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:14:12,042 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x30)
+2026-06-19 10:14:13,745 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,775 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,800 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,825 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:13,854 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,885 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,916 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,944 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:13,944 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='Q'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:14:13,969 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:13,969 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=Q, SW=None, HW=None
+2026-06-19 10:14:13,969 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:14:13,970 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:14:13,971 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:14:13,971 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:14:25,648 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:14:25,648 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:14:25,679 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:14:25,680 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x29)
+2026-06-19 10:14:27,639 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,670 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,759 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,789 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,819 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,859 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:27,889 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,919 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,949 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:27,978 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:27,979 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='6358303192'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:14:28,008 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:28,009 - RFTX - INFO - ECU Info: VIN=00000000000000000, ECU ID=6358303192, SW=None, HW=None
+2026-06-19 10:14:28,009 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:14:28,010 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:14:28,010 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:14:28,011 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:14:34,602 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:14:34,602 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:14:34,634 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:14:34,635 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:14:36,094 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,124 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,154 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,184 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:36,214 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,243 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,274 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,302 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:14:36,303 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:14:36,333 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:14:36,333 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:14:36,334 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:14:36,335 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:14:36,336 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:14:36,336 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:14:40,471 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:14:40,472 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:14:40,473 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:14:40,474 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:15:06,326 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:15:08,334 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:15:08,336 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:15:08,336 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:15:13,001 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:15:13,002 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:15:13,005 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:15:13,006 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 10:15:14,425 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,429 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,435 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,439 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,442 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,444 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:15:14,447 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,450 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,452 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,454 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:15:14,455 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:15:14,457 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:15:14,458 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-19 10:15:14,458 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:15:14,459 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:15:14,460 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:15:14,460 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:15:57,231 - RFTX - INFO - Entering programming session...
+2026-06-19 10:15:57,234 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 10:15:57,235 - RFTX - ERROR - Failed to enter programming session
+2026-06-19 10:16:49,524 - RFTX - INFO - Read 35 DTCs from ECU
+2026-06-19 10:20:21,789 - RFTX - INFO - Disconnected from ECU
+2026-06-19 10:20:21,790 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 10:20:57,885 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:20:59,887 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:20:59,889 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:20:59,890 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:21:04,512 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:21:04,513 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:21:04,548 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:21:04,555 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:21:06,006 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,036 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,067 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,096 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:21:06,131 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,166 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,196 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,226 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:21:06,227 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:21:06,256 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:21:06,257 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:21:06,257 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:21:06,259 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:21:06,259 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:21:06,260 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:21:29,089 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:31,107 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:33,122 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:35,145 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:37,172 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:39,186 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:41,218 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:43,234 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:45,256 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:47,272 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:49,286 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:51,301 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:53,303 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:55,332 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:57,351 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:21:59,371 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:22:01,387 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:22:03,405 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:22:05,435 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:22:06,609 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:22:06,610 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:22:07,148 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:22:07,150 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:22:44,606 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:22:46,602 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:22:46,604 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:22:46,604 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:22:53,072 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:22:53,073 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:22:53,106 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:22:53,107 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:22:54,576 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,605 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,635 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,666 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:22:54,695 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,724 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,754 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,784 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:22:54,785 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:22:54,814 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:22:54,815 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:22:54,816 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:22:54,817 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:22:54,818 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:22:54,818 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:23:04,181 - RFTX - INFO - Entering programming session...
+2026-06-19 10:23:04,275 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 10:23:04,276 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — use DME (0x12), ignition ON, engine OFF, vehicle stationary
+2026-06-19 10:23:04,276 - RFTX - ERROR - Failed to enter programming session. Ensure DME (0x12) is selected, ignition is ON, engine is OFF, and the vehicle is stationary.
+2026-06-19 10:23:29,929 - RFTX - INFO - Read 366 DTCs from ECU
+2026-06-19 10:23:44,874 - RFTX - INFO - Entering programming session...
+2026-06-19 10:23:44,938 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 10:23:44,938 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — use DME (0x12), ignition ON, engine OFF, vehicle stationary
+2026-06-19 10:23:44,939 - RFTX - ERROR - Failed to enter programming session. Ensure DME (0x12) is selected, ignition is ON, engine is OFF, and the vehicle is stationary.
+2026-06-19 10:24:01,466 - RFTX - INFO - Resetting ECU...
+2026-06-19 10:24:17,861 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:19,884 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:21,894 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:23,920 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:25,930 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:27,943 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:29,957 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:31,975 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:33,999 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:36,020 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:38,030 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:40,044 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:42,055 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:44,061 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:46,090 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:48,109 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:50,137 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:52,149 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:54,160 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:56,179 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:24:58,209 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:00,227 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:02,237 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:04,249 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:06,270 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:08,289 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:10,305 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:12,323 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:14,336 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:16,349 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:18,367 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:20,373 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:22,397 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:24,411 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:26,421 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:28,431 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:30,440 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:32,457 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:34,470 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:36,478 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:38,500 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:40,521 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:42,528 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:44,536 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:46,553 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:48,561 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:50,563 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:52,572 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:54,592 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:56,607 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:25:58,622 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:00,645 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:02,645 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:04,660 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:06,677 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:08,686 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:10,709 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:12,716 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:14,740 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:16,759 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:18,778 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:20,792 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:22,808 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:24,818 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:26,845 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:28,864 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:30,886 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:32,902 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:34,916 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:36,936 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:38,953 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:40,969 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:42,985 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:44,998 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:47,027 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:49,042 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:51,078 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:53,103 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:55,119 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:57,130 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:26:59,147 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:01,153 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:03,165 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:05,192 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:07,202 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:09,220 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:11,237 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:13,256 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:15,278 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:17,292 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:19,315 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:21,337 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:23,346 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:25,368 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:27,378 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:29,388 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:31,408 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:33,429 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:35,432 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:37,448 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:39,466 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:41,491 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:43,503 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:45,519 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:47,535 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:49,546 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:51,557 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:53,573 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:55,591 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:57,599 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:27:59,625 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:01,652 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:03,662 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:05,689 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:07,716 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:09,736 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:11,758 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:13,777 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:15,796 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:17,825 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:19,846 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:21,854 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:23,864 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:25,882 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:27,894 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:29,916 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:31,929 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:33,940 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:35,953 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:37,971 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:39,994 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:42,012 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:44,031 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:46,045 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:48,060 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:50,079 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:52,100 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:54,121 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:56,132 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:28:58,145 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:00,169 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:02,196 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:04,217 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:06,243 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:08,254 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:10,275 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:12,285 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:14,302 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:16,308 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:18,320 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:20,329 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:22,355 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:24,379 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:26,390 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:28,403 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:30,404 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:32,407 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:34,426 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:36,435 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:38,453 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:40,466 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:42,489 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:44,505 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:46,537 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:48,561 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:50,571 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:52,610 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:53,975 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:29:53,977 - RFTX - INFO - Disconnected from ECU
+2026-06-19 10:29:53,978 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 10:30:09,983 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:30:11,990 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:30:11,994 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:30:16,049 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:30:16,050 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:30:16,086 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:30:16,088 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:30:17,266 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,296 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,326 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,357 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:30:17,386 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,416 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,446 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,476 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:30:17,476 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:30:17,507 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:30:17,508 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:30:17,508 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:30:17,509 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:30:17,510 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:30:17,510 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:30:44,856 - RFTX - INFO - Entering programming session...
+2026-06-19 10:30:45,125 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 10:30:45,185 - RFTX - INFO - Requesting security access before programming session...
+2026-06-19 10:30:45,214 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 10:30:45,215 - RFTX - ERROR - Failed to request seed (sub-function 0x01)
+2026-06-19 10:30:45,216 - RFTX - ERROR - Security access failed in extended session. BMW ECUs require this before entering programming session.
+2026-06-19 10:31:49,169 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:31:49,171 - RFTX - ERROR - Error sending UDS command: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 10:31:49,174 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 10:35:53,441 - RFTX - ERROR - ENET/HSFZ transport not connected
+2026-06-19 10:35:53,441 - RFTX - INFO - Disconnected from ECU
+2026-06-19 10:35:53,443 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 10:46:52,923 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 10:46:54,922 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 10:46:54,928 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 10:47:00,425 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 10:47:00,426 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 10:47:00,459 - RFTX - INFO - UDS protocol detected
+2026-06-19 10:47:00,461 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 10:47:02,829 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:02,859 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:02,889 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:02,919 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:47:02,949 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:02,979 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:03,009 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:03,039 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 10:47:03,039 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 10:47:03,069 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 10:47:03,069 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 10:47:03,070 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 10:47:03,071 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 10:47:03,071 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 10:47:03,072 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 10:47:26,538 - RFTX - INFO - Entering programming session...
+2026-06-19 10:47:26,797 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 10:47:26,858 - RFTX - INFO - Probing optional security access in extended session...
+2026-06-19 10:47:26,858 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 10:47:26,887 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 10:47:26,889 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 10:47:26,889 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 10:47:26,918 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 10:47:26,918 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 10:47:26,919 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 10:47:26,948 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 10:47:26,948 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 10:47:26,948 - RFTX - INFO - Security access not available in extended session (NRC 0x7F is normal); will enter programming session first, then unlock security there.
+2026-06-19 10:47:26,978 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 10:47:26,979 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 10:47:26,979 - RFTX - ERROR - Failed to enter programming session. Ensure ignition is ON, engine is OFF, vehicle is stationary, and battery voltage is above 12V.
+2026-06-19 10:48:04,045 - RFTX - INFO - Resetting ECU...
+2026-06-19 10:48:04,080 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 10:50:35,118 - RFTX - INFO - Disconnected from ECU
+2026-06-19 10:50:35,119 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 11:34:26,064 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 11:34:28,082 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 11:34:28,087 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:34:45,491 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 11:34:45,492 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 11:34:45,526 - RFTX - INFO - UDS protocol detected
+2026-06-19 11:34:45,529 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 11:34:46,988 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,017 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,048 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,077 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:34:47,107 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,137 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,167 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,197 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:34:47,198 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 11:34:47,226 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:34:47,226 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 11:34:47,227 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 11:34:47,228 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 11:34:47,229 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 11:34:47,230 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 11:36:28,513 - RFTX - INFO - Entering programming session...
+2026-06-19 11:36:28,777 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 11:36:28,836 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 11:36:28,866 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:36:28,866 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 11:36:28,896 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:36:28,897 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 11:36:28,926 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:36:28,926 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 11:36:28,956 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 11:36:28,956 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 11:36:28,985 - RFTX - WARNING - Programming precondition routine returned status 0x09 (raw=09)
+2026-06-19 11:36:28,986 - RFTX - INFO - Probing optional security access in extended session...
+2026-06-19 11:36:28,986 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 11:36:29,015 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:36:29,015 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 11:36:29,016 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 11:36:29,045 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:36:29,045 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 11:36:29,045 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 11:36:29,075 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:36:29,075 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 11:36:29,076 - RFTX - INFO - Security access not available in extended session (NRC 0x7F is normal); will enter programming session first, then unlock security there.
+2026-06-19 11:36:29,105 - RFTX - WARNING - Negative response for service 0x2E: NRC=0x31
+2026-06-19 11:36:29,106 - RFTX - INFO - Fingerprint write to 0xF101 not accepted (may require security access)
+2026-06-19 11:36:29,135 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 11:36:29,135 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 11:36:29,136 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+).
+2026-06-19 11:42:30,961 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 11:42:32,974 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 11:42:32,975 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:42:32,976 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:42:39,680 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 11:42:39,681 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 11:42:39,683 - RFTX - INFO - UDS protocol detected
+2026-06-19 11:42:39,684 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-19 11:42:41,593 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,595 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,602 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,604 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,609 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,612 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:42:41,614 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,620 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,623 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,626 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:42:41,626 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 11:42:41,628 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:41,628 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-19 11:42:41,628 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 11:42:41,629 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 11:42:41,630 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 11:42:41,631 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 11:42:50,102 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 11:42:52,110 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 11:42:52,111 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:42:52,112 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:42:56,964 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 11:42:56,965 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 11:42:56,999 - RFTX - INFO - UDS protocol detected
+2026-06-19 11:42:57,001 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 11:42:58,571 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,600 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,630 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,660 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:42:58,690 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,720 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,750 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,780 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:42:58,781 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 11:42:58,809 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:42:58,810 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 11:42:58,810 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 11:42:58,811 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 11:42:58,812 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 11:42:58,813 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 11:44:06,515 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 11:44:06,516 - RFTX - ERROR - Error sending UDS command: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 11:44:06,516 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 11:44:38,028 - RFTX - ERROR - ENET/HSFZ transport not connected
+2026-06-19 11:44:38,028 - RFTX - INFO - Disconnected from ECU
+2026-06-19 11:44:38,029 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 11:45:02,197 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 11:45:04,208 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 11:45:04,210 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:45:04,210 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 11:45:08,776 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 11:45:08,776 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 11:45:09,306 - RFTX - INFO - UDS protocol detected
+2026-06-19 11:45:09,307 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 11:45:11,325 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,355 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,385 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,416 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:45:11,447 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,475 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,506 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,536 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 11:45:11,537 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 11:45:11,566 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:11,566 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 11:45:11,567 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 11:45:11,568 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 11:45:11,569 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 11:45:11,569 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 11:45:23,453 - RFTX - INFO - Entering programming session...
+2026-06-19 11:45:23,453 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 11:45:23,460 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 11:45:23,725 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 11:45:23,795 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 11:45:23,825 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:23,826 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 11:45:23,855 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:23,856 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 11:45:23,884 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 11:45:23,884 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 11:45:23,914 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 11:45:23,915 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 11:45:23,944 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 11:45:23,945 - RFTX - INFO - Probing optional security access in extended session...
+2026-06-19 11:45:23,945 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 11:45:23,974 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:45:23,974 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 11:45:23,975 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 11:45:24,004 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:45:24,004 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 11:45:24,004 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 11:45:24,034 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 11:45:24,034 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 11:45:24,035 - RFTX - INFO - Security access not available in extended session (NRC 0x7F is normal); will enter programming session first, then unlock security there.
+2026-06-19 11:45:24,064 - RFTX - WARNING - Negative response for service 0x2E: NRC=0x31
+2026-06-19 11:45:24,089 - RFTX - INFO - Fingerprint write to 0xF101 not accepted (may require security access)
+2026-06-19 11:45:24,124 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 11:45:24,125 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 11:45:24,125 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+).
+2026-06-19 11:46:52,579 - RFTX - INFO - Resetting ECU...
+2026-06-19 11:46:54,645 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 11:46:59,618 - RFTX - ERROR - No HSFZ response received
+2026-06-19 11:47:13,519 - RFTX - INFO - Disconnected from ECU
+2026-06-19 11:47:13,521 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:09:57,830 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:09:59,847 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:09:59,849 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:10:04,160 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:10:04,161 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:10:04,199 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:10:04,201 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:10:05,709 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,739 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,769 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,803 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:10:05,839 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,869 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,899 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,929 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:10:05,930 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='\x08'); defaulting to MEVD17.2 for ENET/DoIP
+2026-06-19 12:10:05,959 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:05,960 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=, SW=None, HW=None
+2026-06-19 12:10:05,960 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-19 12:10:05,961 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-19 12:10:05,962 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:10:05,962 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:10:20,025 - RFTX - INFO - Entering programming session...
+2026-06-19 12:10:20,288 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:10:20,289 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:10:20,318 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:20,319 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:10:20,348 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:20,349 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:10:20,378 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:10:20,378 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:10:20,408 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:10:20,409 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:10:20,438 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:10:20,479 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:10:20,480 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:10:20,480 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+).
+2026-06-19 12:10:20,481 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:10:20,578 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:10:20,608 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:10:20,639 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:19:32,100 - RFTX - INFO - Disconnected from ECU
+2026-06-19 12:19:32,101 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:19:52,122 - RFTX - ERROR - Failed to connect to ENET gateway at 169.254.5.77:6801: timed out
+2026-06-19 12:19:54,489 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:19:56,506 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:19:56,508 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:19:56,508 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:20:01,158 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:20:01,158 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:20:01,190 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:20:01,192 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:20:02,551 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:20:02,731 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:20:02,760 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,790 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,821 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,851 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,880 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,910 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:02,940 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:03,001 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:03,061 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:03,121 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:20:03,122 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MG1
+2026-06-19 12:20:03,151 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:03,152 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-19 12:20:03,152 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:20:03,154 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:20:03,155 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:20:03,155 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:20:18,150 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:20:18,330 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:20:18,359 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,389 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,419 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,449 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,479 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,508 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,539 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,599 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,659 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,719 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:20:18,719 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MG1
+2026-06-19 12:20:18,749 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:18,749 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-19 12:20:18,750 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:20:18,750 - RFTX - INFO - Entering programming session...
+2026-06-19 12:20:19,009 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:20:19,009 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:20:19,038 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:19,039 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:20:19,068 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:19,069 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:20:19,099 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:20:19,099 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:20:19,128 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:20:19,129 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:20:19,163 - RFTX - ERROR - Programming preconditions FAILED (status 0x09): vehicle speed not zero (or speed signal unavailable); transmission not in Park/Neutral (or voltage too high)
+2026-06-19 12:20:19,164 - RFTX - ERROR - Cannot enter programming session until vehicle preconditions pass. Fix the issues above, then retry.
+2026-06-19 12:20:19,165 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:20:19,259 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:20:19,288 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:20:19,318 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:20:28,520 - RFTX - INFO - Resetting ECU...
+2026-06-19 12:20:28,549 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 12:20:49,636 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:20:51,644 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:20:51,645 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:20:51,646 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:21:07,311 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:21:07,312 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:21:07,846 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:21:07,848 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:21:09,157 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:21:09,337 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:21:09,367 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,397 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,426 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,456 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,487 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,516 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,545 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,605 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,665 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,725 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:21:09,726 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MG1
+2026-06-19 12:21:09,755 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:09,756 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-19 12:21:09,756 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:21:09,758 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:21:09,759 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:21:09,759 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:21:16,427 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:21:16,607 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:21:16,636 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,666 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,696 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,726 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,756 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,787 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,816 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,876 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,936 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:16,996 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:21:16,997 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MG1
+2026-06-19 12:21:17,026 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:17,027 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-19 12:21:17,027 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:21:17,027 - RFTX - INFO - Entering programming session...
+2026-06-19 12:21:17,285 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:21:17,286 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:21:17,315 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:17,315 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:21:17,346 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:17,347 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:21:17,375 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:17,376 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:21:17,405 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:21:17,406 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:21:17,435 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:21:17,465 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:21:17,466 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:21:17,466 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+).
+2026-06-19 12:21:17,467 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:21:17,555 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:21:17,585 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:21:17,615 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:21:57,775 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:21:57,955 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:21:57,983 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,013 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,044 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,074 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,104 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,134 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,164 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,225 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,283 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,343 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-19 12:21:58,343 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MG1
+2026-06-19 12:21:58,372 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,373 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-19 12:21:58,373 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:21:58,373 - RFTX - INFO - Entering programming session...
+2026-06-19 12:21:58,643 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:21:58,644 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:21:58,673 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,674 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:21:58,703 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,704 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:21:58,732 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:21:58,733 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:21:58,763 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:21:58,763 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:21:58,792 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:21:58,822 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:21:58,823 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:21:58,823 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+).
+2026-06-19 12:21:58,823 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:21:58,912 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:21:58,943 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:21:58,973 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:29:26,154 - RFTX - INFO - Disconnected from ECU
+2026-06-19 12:29:26,155 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:29:54,723 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:29:56,731 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:29:56,738 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:29:56,739 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:30:00,833 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:30:00,833 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:30:00,867 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:30:00,869 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:30:02,078 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:30:02,258 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:30:02,287 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,317 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,347 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,377 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,407 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,437 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,467 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,527 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,587 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,617 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:30:02,691 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:30:02,741 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:30:02,776 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:30:02,809 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:30:02,810 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:30:02,810 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:30:02,811 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:30:02,812 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:30:02,812 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:31:04,008 - RFTX - INFO - Entering programming session...
+2026-06-19 12:31:04,008 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:31:04,009 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:31:04,016 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:31:04,023 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:31:04,035 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:31:04,037 - RFTX - INFO -   extended mode (0x100E): 01
+2026-06-19 12:31:04,039 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:31:04,299 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:31:04,299 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:31:04,328 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:31:04,330 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:31:04,359 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:31:04,360 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:31:04,388 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:31:04,389 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:31:04,418 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:31:04,419 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:31:04,447 - RFTX - ERROR - Programming preconditions FAILED (status 0x01): vehicle speed not zero (or speed signal unavailable)
+2026-06-19 12:31:04,448 - RFTX - ERROR - Cannot enter programming session until vehicle preconditions pass. Fix the issues above, then retry.
+2026-06-19 12:31:04,449 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:31:04,458 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:31:04,547 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:31:04,552 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:31:04,553 - RFTX - WARNING - Negative response for service 0x85: NRC=0x7F
+2026-06-19 12:31:04,555 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:31:04,587 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:31:04,617 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:31:25,680 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 12:31:25,682 - RFTX - ERROR - Error sending UDS command: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 12:31:25,682 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 12:32:37,449 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:32:39,463 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:32:39,465 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:32:39,466 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:32:44,740 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:32:44,741 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:32:45,269 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:32:45,271 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:32:47,170 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:32:47,349 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:32:47,379 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,409 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,439 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,469 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,498 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,529 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,558 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,617 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,677 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,708 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:32:47,783 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:32:47,832 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:32:47,867 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:32:47,898 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:47,899 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:32:47,899 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:32:47,901 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:32:47,902 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:32:47,903 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:32:53,231 - RFTX - INFO - Entering programming session...
+2026-06-19 12:32:53,232 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:32:53,233 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:32:53,236 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:32:53,243 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:32:53,251 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:32:53,252 - RFTX - INFO -   extended mode (0x100E): 01
+2026-06-19 12:32:53,255 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:32:53,517 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:32:53,518 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:32:53,547 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:53,547 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:32:53,577 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:53,578 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:32:53,607 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:32:53,608 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:32:53,637 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:32:53,638 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:32:53,667 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:32:53,697 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:32:53,698 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:32:53,698 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+). Gateway flash mode must be active (SetEnergyModeFlash / SetExtendedModeFlash).
+2026-06-19 12:32:53,699 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:32:53,708 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:32:53,797 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:32:53,800 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:32:53,802 - RFTX - WARNING - Negative response for service 0x85: NRC=0x7F
+2026-06-19 12:32:53,804 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:32:53,837 - RFTX - WARNING - Negative response for service 0x28: NRC=0x7F
+2026-06-19 12:32:53,867 - RFTX - WARNING - Negative response for service 0x85: NRC=0x22
+2026-06-19 12:36:26,625 - RFTX - INFO - Disconnected from ECU
+2026-06-19 12:36:26,626 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:36:46,649 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:36:48,659 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:36:48,663 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:36:48,664 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:37:00,208 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:37:00,209 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:37:00,240 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:37:00,242 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:37:02,591 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:37:02,780 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:37:02,811 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,849 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,879 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,909 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,939 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,970 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:02,999 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:03,059 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:03,118 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:03,148 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:37:03,224 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:37:03,275 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:37:03,309 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:37:03,338 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:03,339 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:37:03,340 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:37:03,341 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:37:03,342 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:37:03,342 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:37:15,085 - RFTX - INFO - Entering programming session...
+2026-06-19 12:37:15,086 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:37:15,086 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:37:15,092 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:37:15,099 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:37:15,113 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:37:15,116 - RFTX - INFO -   energy mode after FMA (0x100A): 03
+2026-06-19 12:37:15,118 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:37:15,125 - RFTX - INFO - Gateway flash state: energy=0x03, extended=0x01
+2026-06-19 12:37:15,154 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:37:15,154 - RFTX - INFO - Trying security access in extended session (pre-programming)...
+2026-06-19 12:37:15,155 - RFTX - INFO - Trying security access level 0x03...
+2026-06-19 12:37:15,184 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:37:15,185 - RFTX - INFO - Security seed level 0x03 rejected: service not supported in active session
+2026-06-19 12:37:15,185 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 12:37:15,214 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:37:15,215 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 12:37:15,215 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 12:37:15,244 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:37:15,244 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 12:37:15,245 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 12:37:15,274 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:37:15,274 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 12:37:15,274 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:37:15,303 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:15,304 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:37:15,333 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:15,334 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:37:15,363 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:37:15,364 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:37:15,393 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:37:15,393 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:37:15,423 - RFTX - ERROR - Programming preconditions FAILED (status 0x01): vehicle speed not zero (or speed signal unavailable)
+2026-06-19 12:37:15,424 - RFTX - ERROR - Cannot enter programming session until vehicle preconditions pass. Fix the issues above, then retry.
+2026-06-19 12:37:15,425 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:37:15,434 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:38:49,649 - RFTX - ERROR - Error during ENET/HSFZ communication: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 12:38:49,650 - RFTX - ERROR - Error sending UDS command: [WinError 10054] An existing connection was forcibly closed by the remote host
+2026-06-19 12:38:49,651 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 12:39:36,453 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:39:36,455 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:39:36,990 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:39:36,995 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:39:38,521 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:39:38,700 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:39:38,730 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,760 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,790 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,820 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,850 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,880 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,910 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:38,970 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:39,030 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:39,060 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:39:39,135 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:39:39,185 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:39:39,220 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:39:39,250 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:39,250 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:39:39,251 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:39:39,252 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:39:39,252 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:39:39,253 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:39:45,860 - RFTX - INFO - Entering programming session...
+2026-06-19 12:39:45,861 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:39:45,861 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:39:45,866 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:39:45,875 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:39:45,890 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:39:45,894 - RFTX - INFO -   energy mode after FMA (0x100A): 03
+2026-06-19 12:39:45,896 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:39:45,900 - RFTX - INFO - Gateway flash state: energy=0x03, extended=0x01
+2026-06-19 12:39:45,930 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:39:45,931 - RFTX - INFO - Trying security access in extended session (pre-programming)...
+2026-06-19 12:39:45,932 - RFTX - INFO - Trying security access level 0x03...
+2026-06-19 12:39:45,961 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:39:45,961 - RFTX - INFO - Security seed level 0x03 rejected: service not supported in active session
+2026-06-19 12:39:45,962 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 12:39:45,990 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:39:45,990 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 12:39:45,991 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 12:39:46,019 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:39:46,020 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 12:39:46,020 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 12:39:46,049 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:39:46,050 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 12:39:46,050 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:39:46,079 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:46,080 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:39:46,109 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:46,110 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:39:46,139 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:39:46,140 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:39:46,169 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:39:46,170 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:39:46,199 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:39:46,201 - RFTX - INFO - Activating DME flash mode routines...
+2026-06-19 12:39:46,239 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:39:46,240 - RFTX - INFO -   DME SetExtendedModeFlash not supported
+2026-06-19 12:39:46,269 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:39:46,270 - RFTX - INFO -   DME setFlashMode not supported
+2026-06-19 12:39:46,299 - RFTX - INFO -   DME extended mode (0x100E): 00
+2026-06-19 12:39:46,429 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:39:46,430 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:39:46,430 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+). Gateway flash mode must be active (SetEnergyModeFlash / SetExtendedModeFlash).
+2026-06-19 12:39:46,430 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:39:46,441 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:40:38,213 - RFTX - INFO - Disconnected from ECU
+2026-06-19 12:40:38,215 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:41:02,490 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:41:04,494 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:41:04,495 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:41:04,496 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:41:09,562 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:41:09,562 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:41:09,591 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:41:09,592 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:41:11,432 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:41:11,611 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:41:11,674 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,716 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,751 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,782 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,819 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,850 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,879 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:11,940 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:12,000 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:12,030 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:41:12,105 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:41:12,155 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:41:12,191 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:41:12,219 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:41:12,220 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:41:12,220 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:41:12,222 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:41:12,222 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:41:12,223 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:42:15,120 - RFTX - INFO - Entering programming session...
+2026-06-19 12:42:15,121 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:42:15,121 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:42:15,127 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:42:15,135 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:42:15,146 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:42:15,203 - RFTX - INFO -   energy mode after FMA (0x100A): 03
+2026-06-19 12:42:15,206 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:42:15,212 - RFTX - INFO - Gateway flash state: energy=0x03, extended=0x01
+2026-06-19 12:42:15,242 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:42:15,242 - RFTX - INFO - Trying security access in extended session (pre-programming)...
+2026-06-19 12:42:15,243 - RFTX - INFO - Trying security access level 0x03...
+2026-06-19 12:42:15,272 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:42:15,272 - RFTX - INFO - Security seed level 0x03 rejected: service not supported in active session
+2026-06-19 12:42:15,273 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 12:42:15,302 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:42:15,303 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 12:42:15,303 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 12:42:15,333 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:42:15,334 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 12:42:15,334 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 12:42:15,362 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:42:15,362 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 12:42:15,363 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:42:15,392 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:42:15,393 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:42:15,422 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:42:15,423 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:42:15,452 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:42:15,453 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:42:15,482 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:42:15,483 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:42:15,512 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:42:15,513 - RFTX - INFO - Activating DME flash mode routines...
+2026-06-19 12:42:15,542 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:42:15,542 - RFTX - INFO -   DME SetExtendedModeFlash not supported
+2026-06-19 12:42:15,572 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:42:15,573 - RFTX - INFO -   DME setFlashMode not supported
+2026-06-19 12:42:15,602 - RFTX - INFO -   DME extended mode (0x100E): 00
+2026-06-19 12:42:15,731 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:42:15,732 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:42:15,732 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+). Gateway flash mode must be active (SetEnergyModeFlash / SetExtendedModeFlash).
+2026-06-19 12:42:15,733 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:42:15,745 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:49:38,437 - RFTX - INFO - Disconnected from ECU
+2026-06-19 12:49:38,439 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 12:49:59,883 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 12:50:01,899 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 12:50:01,900 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:50:01,900 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-19 12:50:06,536 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-19 12:50:06,537 - RFTX - INFO - Trying UDS protocol...
+2026-06-19 12:50:06,566 - RFTX - INFO - UDS protocol detected
+2026-06-19 12:50:06,567 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-19 12:50:07,756 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-19 12:50:07,937 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-19 12:50:07,966 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:07,996 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,026 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,056 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,085 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,116 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,146 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,206 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,266 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,296 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-19 12:50:08,371 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-19 12:50:08,420 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-19 12:50:08,455 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-19 12:50:08,485 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:08,485 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-19 12:50:08,486 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-19 12:50:08,487 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-19 12:50:08,488 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-19 12:50:08,488 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-19 12:50:22,385 - RFTX - INFO - Probing read-only memory access at 0x800000 (ReadMemoryByAddress 0x23, no security)...
+2026-06-19 12:50:22,416 - RFTX - WARNING - Negative response for service 0x23: NRC=0x72
+2026-06-19 12:50:22,417 - RFTX - INFO - Read-only memory access denied (NRC 0x72: NRC=0x72)
+2026-06-19 12:50:22,417 - RFTX - INFO - Entering programming session...
+2026-06-19 12:50:22,417 - RFTX - INFO - Preparing gateway for flash (HSFZ target 0x10)...
+2026-06-19 12:50:22,417 - RFTX - INFO - Activating flash mode on gateway...
+2026-06-19 12:50:22,424 - RFTX - INFO -   energy mode (0x100A): 00
+2026-06-19 12:50:22,430 - RFTX - INFO -   SetEnergyModeFlash OK
+2026-06-19 12:50:22,443 - RFTX - INFO -   SetExtendedModeFlash OK
+2026-06-19 12:50:22,446 - RFTX - INFO -   energy mode after FMA (0x100A): 03
+2026-06-19 12:50:22,449 - RFTX - INFO - Gateway programming preconditions passed
+2026-06-19 12:50:22,456 - RFTX - INFO - Gateway flash state: energy=0x03, extended=0x01
+2026-06-19 12:50:22,456 - RFTX - INFO - Entered extended diagnostic session
+2026-06-19 12:50:22,457 - RFTX - INFO - Trying security access in extended session (pre-programming)...
+2026-06-19 12:50:22,457 - RFTX - INFO - Trying security access level 0x03...
+2026-06-19 12:50:22,485 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:50:22,486 - RFTX - INFO - Security seed level 0x03 rejected: service not supported in active session
+2026-06-19 12:50:22,487 - RFTX - INFO - Trying security access level 0x01...
+2026-06-19 12:50:22,516 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:50:22,516 - RFTX - INFO - Security seed level 0x01 rejected: service not supported in active session
+2026-06-19 12:50:22,517 - RFTX - INFO - Trying security access level 0x11...
+2026-06-19 12:50:22,546 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:50:22,547 - RFTX - INFO - Security seed level 0x11 rejected: service not supported in active session
+2026-06-19 12:50:22,547 - RFTX - INFO - Trying security access level 0x05...
+2026-06-19 12:50:22,576 - RFTX - WARNING - Negative response for service 0x27: NRC=0x7F
+2026-06-19 12:50:22,576 - RFTX - INFO - Security seed level 0x05 rejected: service not supported in active session
+2026-06-19 12:50:22,577 - RFTX - INFO - Reading programming precondition signals...
+2026-06-19 12:50:22,605 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:22,606 - RFTX - INFO -   battery voltage (0xF405): not available
+2026-06-19 12:50:22,635 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:22,635 - RFTX - INFO -   vehicle speed (0xF40D): not available
+2026-06-19 12:50:22,664 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-19 12:50:22,665 - RFTX - INFO -   engine RPM (0xF40C): not available
+2026-06-19 12:50:22,695 - RFTX - INFO -   active diagnostic session (0xF186): 03
+2026-06-19 12:50:22,695 - RFTX - INFO - Running CheckProgrammingPreConditions routine (0x0203)...
+2026-06-19 12:50:22,725 - RFTX - INFO - Programming preconditions passed (routine 0x0203)
+2026-06-19 12:50:22,726 - RFTX - INFO - Activating DME flash mode routines...
+2026-06-19 12:50:22,754 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:50:22,755 - RFTX - INFO -   DME SetExtendedModeFlash not supported
+2026-06-19 12:50:22,784 - RFTX - WARNING - Negative response for service 0x31: NRC=0x22
+2026-06-19 12:50:22,785 - RFTX - INFO -   DME setFlashMode not supported
+2026-06-19 12:50:22,815 - RFTX - INFO -   DME extended mode (0x100E): 00
+2026-06-19 12:50:22,944 - RFTX - WARNING - Negative response for service 0x10: NRC=0x22
+2026-06-19 12:50:22,944 - RFTX - WARNING - Failed to enter session 0x02: conditions not correct — ignition ON, engine OFF, vehicle stationary, battery 12V+
+2026-06-19 12:50:22,945 - RFTX - ERROR - Failed to enter programming session (NRC 0x22 = conditions not correct). Verify: ignition ON (kl.15), engine OFF, transmission in P/N, vehicle stationary (0 km/h), battery charger connected (12V+). Gateway flash mode must be active (SetEnergyModeFlash / SetExtendedModeFlash).
+2026-06-19 12:50:22,946 - RFTX - INFO - Deactivating flash mode on gateway...
+2026-06-19 12:50:22,957 - RFTX - INFO - Restoring normal vehicle communication...
+2026-06-19 12:53:05,472 - RFTX - INFO - Read 208 DTCs from ECU
+2026-06-19 12:53:07,250 - RFTX - INFO - Clearing DTCs...
+2026-06-19 12:53:07,729 - RFTX - INFO - DTCs cleared successfully
+2026-06-19 12:53:23,999 - RFTX - INFO - Resetting ECU...
+2026-06-19 12:53:24,035 - RFTX - WARNING - Diagnostic transport connection lost
+2026-06-19 13:10:09,055 - RFTX - INFO - Disconnected from ECU
+2026-06-19 13:10:09,057 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-19 13:55:16,910 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-19 13:55:18,918 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
