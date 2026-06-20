@@ -1,29 +1,52 @@
 # RFTX TUNING – BMW ECU Flasher
 
-Free BMW ECU flashing and diagnostic tool with support for **K+DCAN** and **ENET** interfaces. Communicates with engine control units over CAN using ISO-TP (K+DCAN) or HSFZ over Ethernet (ENET).
+**v1.1** — Free BMW ECU flashing and diagnostic tool with support for **K+DCAN** and **ENET** interfaces. Communicates with engine control units over CAN using ISO-TP (K+DCAN) or HSFZ over Ethernet (ENET).
+
+> **USE AT YOUR OWN RISK.** ECU flashing, diagnostic access, and iROM patching can permanently damage your vehicle, void warranties, and may violate local laws. You assume all responsibility. Always keep backups and use stable 12V+ power during any operation.
+
+## Credits
+
+| Contributor | Contribution |
+|-------------|--------------|
+| **RFTX-TUNING** | RFTX Software source code and original programming |
+| **Chavezsd92** | ENET Mod |
+| **Jtootie** | BMW IROM PATCHER (iROM unlock/OBD patch logic) |
 
 ## Features
 
-- Read ECU information (VIN, ECU ID, software/hardware version, ECU type)
-- Flash calibration and firmware from `.bin` files
-- Backup ECU memory to a file
+- Read ECU information (VIN, ECU ID, serial, SVK, ECU type)
+- Flash calibration and firmware from `.bin` files (MEVD17.2, MSD80/81)
+- **iROM Patcher** — offline unlock/OBD patch for bench workflow (Gen1/Gen2 iROM)
+- Backup ECU memory to a file (where OBD read is supported)
 - Read and clear diagnostic trouble codes (DTCs)
-- Live data monitoring
 - ECU reset
 - Automatic tune matching from a `tunes/` directory
+- ENET gateway flash-mode (FMA) preparation for programming
 - Graphical UI and command-line interface
 
 ## Supported ECUs
 
-| ECU Type   | Protocol  | Typical Interface |
-|------------|-----------|-------------------|
-| MSD80      | KWP2000   | K+DCAN            |
-| MSD81      | KWP2000   | K+DCAN            |
-| MEVD17.2   | UDS       | K+DCAN / ENET     |
-| MG1        | UDS       | ENET              |
-| MD1        | UDS       | ENET              |
+| ECU Type   | Protocol  | Interface     | OBD Flash | OBD Backup | iROM Patch (bench) |
+|------------|-----------|---------------|-----------|------------|-------------------|
+| MSD80      | KWP2000   | K+DCAN        | ✅        | ✅         | —                 |
+| MSD81      | KWP2000   | K+DCAN        | ✅        | ✅         | —                 |
+| MEVD17.2   | UDS       | K+DCAN / ENET | ✅        | ✅         | If iROM image     |
+| **MG1**    | UDS       | ENET          | **Coming Soon** | **Coming Soon** | ✅ |
+| **MD1**    | UDS       | ENET          | **Coming Soon** | **Coming Soon** | ✅ |
 
 E-series vehicles (MSD80/81) generally require a **K+DCAN** cable. F-series and newer platforms typically use an **ENET** cable connected to the OBD port.
+
+### MG1 / MD1 (B48, B58, etc.) — Coming Soon
+
+MG1 and MD1 ECUs use **authentication-protected flash** and do not expose classic UDS security access (`0x27`) over OBD. Full OBD programming over ENET is **coming in a future release**.
+
+**Available now — bench + iROM workflow:**
+
+1. Read the ECU on a **bench in boot mode (BSL)** to obtain the full `.bin`
+2. Open the **iROM Patcher** tab in RFTX → **Select iROM .bin** → **Patch & Save**
+3. Write the patched `.bin` back using your bench/boot-mode tool
+
+The iROM Patcher applies unlock and OBD bypass patches based on **BMW IROM PATCHER by Jtootie**. This is an **offline binary patch**, not live UDS seed/key unlock.
 
 ## Hardware
 
@@ -39,17 +62,19 @@ BMW ENET cable over Ethernet for **older F-series**. The vehicle gateway (ZGW/FE
 - Default gateway IP: `169.254.5.77` (link-local; yours may differ)
 - Select the target ECU address (default **DME** at `0x12`)
 
+> **Important:** Flash and backup require **DME (Engine) 0x12**, not the gateway (0x10).
+
 ### ENET (DoIP)
 
 BMW ENET cable for **newer F/G-series** that use standard **DoIP (ISO 13400)**. Discovery and diagnostics both use **port 13400**.
 
 - Discovery uses a **UDP broadcast on port 13400** (vehicle identification)
-- The vehicle IP and logical address are detected automatically — just click **Discover**, or leave the IP blank to auto-discover on connect
+- The vehicle IP and logical address are detected automatically — click **Discover**, or leave the IP blank to auto-discover on connect
 
 ### Discovery notes
 
 - Click **Discover** in the GUI (scans both HSFZ and DoIP) or use `--discover-enet` on the CLI
-- Requirements for ENET/DoIP: ENET cable connected, ignition **ON** (terminal 15), laptop NIC set to automatic/DHCP (so it gets a `169.254.x.x` link-local address), and firewall allowing UDP `6811` / `13400`
+- Requirements for ENET/DoIP: ENET cable connected, ignition **ON** (terminal 15), laptop NIC set to automatic/DHCP (link-local `169.254.x.x`), firewall allowing UDP `6811` / `13400`
 
 ### ENET CAN Tunnel
 
@@ -83,11 +108,26 @@ python rftx_gui.py
 1. Open the **Home** tab.
 2. Choose an interface:
    - **K+DCAN (Serial)** — select your COM port
-   - **ENET (HSFZ)** — enter gateway IP, pick ECU target, or click **Discover**
-   - **ENET (DoIP)** — newer F/G-series; click **Discover** to auto-detect (IP optional)
+   - **ENET (HSFZ)** — enter gateway IP, pick **DME (Engine) 0x12**, or click **Discover**
+   - **ENET (DoIP)** — newer F/G-series; click **Discover** to auto-detect
    - **ENET CAN Tunnel** — enter the bridge IP address
 3. Click **Connect**. ECU info appears after a successful connection.
-4. Use the **Flash**, **DTC**, **Settings**, and **Logs** tabs for other operations.
+4. Use the **Flash**, **iROM Patcher**, **DTC**, **Settings**, **Logs**, **Help**, and **About** tabs.
+
+#### iROM Patcher tab (no vehicle connection required)
+
+1. Go to **iROM Patcher**.
+2. Click **Select iROM .bin** and choose a bench-read flash image.
+3. Review detection (Gen1/Gen2, engine, chassis) and patch preview.
+4. Click **Patch & Save** to write an unlock/OBD-patched copy.
+5. Flash the patched file using your bench/boot-mode tool.
+
+#### Flash tab (MEVD17.2 / MSD — not MG1 OBD yet)
+
+1. Connect to the ECU and go to **Flash**.
+2. Select a compatible `.bin` file (iROM images are auto-detected and patched at flash time).
+3. Confirm programming preconditions (ignition ON, engine OFF, Park, stationary, charger connected).
+4. Click **Flash ECU** and monitor the progress bar.
 
 ### Command line
 
@@ -104,7 +144,7 @@ python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --info
 # Read ECU info via DoIP (auto-discovers the vehicle IP)
 python RFTX_FLASHER.py --interface doip --info
 
-# Flash a tune file
+# Flash a tune file (MEVD17.2 / MSD — not MG1 over OBD)
 python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --flash tune.bin
 
 # Backup ECU
@@ -139,10 +179,11 @@ python RFTX_FLASHER.py --interface k+dcan --port COM3 --reset
 
 ```
 RFTX_SOFTWARE/
-├── RFTX_FLASHER.py   # Core flasher, transports, and CLI
-├── rftx_gui.py       # PyQt5 graphical interface
-├── tune_matcher.py   # Tune package matching logic
-├── tunes/            # Optional tune files (not included)
+├── RFTX_FLASHER.py    # Core flasher, transports, and CLI
+├── rftx_gui.py        # PyQt5 graphical interface
+├── bmw_irom_patcher.py # iROM unlock/OBD patch (based on Jtootie)
+├── tune_matcher.py    # Tune package matching logic
+├── tunes/             # Optional tune files (not included)
 └── README.md
 ```
 
@@ -150,12 +191,22 @@ Logs are written to `rftx_flasher.log` (CLI/core) and `RFTX.log` (GUI).
 
 ## Safety
 
+- **USE AT YOUR OWN RISK** — incorrect flashing or patching can brick your ECU.
 - Maintain a **stable 12 V+ power supply** during flashing (battery charger recommended).
 - Do **not** disconnect the cable or turn off power while a flash is in progress.
-- Always **back up** the ECU before flashing.
+- Always **back up** the original `.bin` before patching or flashing.
 - Use tune files that match your ECU type and software version.
-- ECU modification may void warranties or violate local regulations. Use at your own risk.
+- For ENET: always target **DME 0x12** for flash/backup operations.
+- Diagnostic sessions can trigger temporary dashboard warnings (chassis/drivetrain); turn ignition OFF, wait 30 seconds, and restart if warnings persist.
+- ECU modification may void warranties or violate local regulations.
+
+## Roadmap
+
+- MG1/MD1 OBD cal flash over ENET
+- PSdZData stock calibration matching from SVK
+- ENET PCAP import for protocol analysis
+- Expanded map definition support
 
 ## Contact
 
-**RFTX TUNING** — rftxtuning@gmail.com
+**RFTX-TUNING** — rftxtuning@gmail.com

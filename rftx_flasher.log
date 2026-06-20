@@ -1803,3 +1803,5 @@
 2026-06-19 13:10:09,057 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
 2026-06-19 13:55:16,910 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
 2026-06-19 13:55:18,918 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-19 19:46:44,562 - RFTX - INFO - Disconnected from ECU
+2026-06-19 19:46:44,564 - RFTX.TuneMatcher - INFO - Cleaned up temporary files

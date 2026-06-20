@@ -71,6 +71,9 @@
    'C:\\Program '
    'Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\bisect.py',
    'PYMODULE'),
+  ('bmw_irom_patcher',
+   'C:\\Users\\User\\Documents\\RFTX_SOFTWARE\\bmw_irom_patcher.py',
+   'PYMODULE'),
   ('bz2',
    'C:\\Program '
    'Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\\Lib\\bz2.py',
