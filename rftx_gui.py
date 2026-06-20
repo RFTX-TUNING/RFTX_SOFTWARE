@@ -1,3 +1,5 @@
+"""RFTX TUNING GUI — RFTX-TUNING. USE AT YOUR OWN RISK."""
+
 import sys
 import os
 import time
@@ -10,7 +12,7 @@ from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS, FLASHABLE_HSFZ_TARGETS
 from tune_matcher import TuneMatcher
-from bmw_irom_patcher import detect_irom, describe_irom, patch_irom
+from bmw_irom_patcher import detect_irom, describe_irom, patch_irom, patch_irom_file
 import logging
 
 # Configure logging
@@ -133,6 +135,10 @@ class RFTXMainWindow(QMainWindow):
         header_label.setStyleSheet("color: white; padding: 5px;")
         header_layout.addWidget(header_label)
         header_layout.addStretch()
+        credit_label = QLabel("ENET Mod: Chavezsd92")
+        credit_label.setFont(QFont("Segoe UI", 9))
+        credit_label.setStyleSheet("color: #E0E0E0; padding: 5px;")
+        header_layout.addWidget(credit_label)
         main_layout.addWidget(header_widget)
 
         # Tabs
@@ -273,6 +279,18 @@ class RFTXMainWindow(QMainWindow):
         flash_label.setStyleSheet("color: #FFFFFF; padding: 10px;")
         flash_layout.addWidget(flash_label)
 
+        self.mg1_notice_label = QLabel(
+            "MG1 / MD1 OBD flash over ENET: COMING SOON — use the iROM Patcher tab for "
+            "bench unlock workflow. USE AT YOUR OWN RISK."
+        )
+        self.mg1_notice_label.setWordWrap(True)
+        self.mg1_notice_label.setFont(QFont("Segoe UI", 10))
+        self.mg1_notice_label.setStyleSheet(
+            "color: #FFCC66; background: #3A3020; padding: 10px; border: 1px solid #CC9900; border-radius: 4px;"
+        )
+        self.mg1_notice_label.setVisible(False)
+        flash_layout.addWidget(self.mg1_notice_label)
+
         flash_button_group = QWidget()
         flash_button_layout = QHBoxLayout(flash_button_group)
         self.select_file_button = QPushButton("Select .bin File")
@@ -322,6 +340,61 @@ class RFTXMainWindow(QMainWindow):
         flash_layout.addWidget(self.tune_list)
         flash_layout.addStretch()
         self.tabs.addTab(flash_widget, "Flash")
+
+        # iROM Patcher Tab (offline — no ECU connection required)
+        irom_widget = QWidget()
+        irom_layout = QVBoxLayout(irom_widget)
+        irom_layout.setSpacing(10)
+        irom_title = QLabel("iROM Unlock / OBD Patch Tool")
+        irom_title.setFont(QFont("Segoe UI", 16))
+        irom_title.setAlignment(Qt.AlignCenter)
+        irom_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        irom_layout.addWidget(irom_title)
+
+        irom_credit = QLabel("iROM patch logic based on BMW IROM PATCHER by Jtootie")
+        irom_credit.setFont(QFont("Segoe UI", 9))
+        irom_credit.setStyleSheet("color: #AAAAAA; padding: 2px;")
+        irom_credit.setAlignment(Qt.AlignCenter)
+        irom_layout.addWidget(irom_credit)
+
+        irom_warning = QLabel(
+            "USE AT YOUR OWN RISK. Patching or flashing the wrong file can permanently "
+            "damage your ECU. Always keep an original backup. Intended for bench/boot-mode "
+            "workflow until MG1 OBD programming is released."
+        )
+        irom_warning.setWordWrap(True)
+        irom_warning.setFont(QFont("Segoe UI", 10))
+        irom_warning.setStyleSheet(
+            "color: #FF8888; background: #3A2020; padding: 10px; border: 1px solid #CC4444; border-radius: 4px;"
+        )
+        irom_layout.addWidget(irom_warning)
+
+        irom_button_row = QHBoxLayout()
+        self.irom_select_button = QPushButton("Select iROM .bin")
+        self.irom_select_button.setStyleSheet(button_style)
+        self.irom_select_button.clicked.connect(self.on_irom_select_clicked)
+        self.irom_patch_button = QPushButton("Patch & Save...")
+        self.irom_patch_button.setStyleSheet(button_style)
+        self.irom_patch_button.setEnabled(False)
+        self.irom_patch_button.clicked.connect(self.on_irom_patch_clicked)
+        irom_button_row.addWidget(self.irom_select_button)
+        irom_button_row.addWidget(self.irom_patch_button)
+        irom_layout.addLayout(irom_button_row)
+
+        self.irom_file_label = QLabel("No file selected")
+        self.irom_file_label.setFont(QFont("Segoe UI", 11))
+        self.irom_file_label.setStyleSheet("color: #BBBBBB; padding: 5px;")
+        irom_layout.addWidget(self.irom_file_label)
+
+        self.irom_info_text = QTextEdit()
+        self.irom_info_text.setReadOnly(True)
+        self.irom_info_text.setPlaceholderText("Select an iROM BIN to see detection details and patch preview")
+        self.irom_info_text.setStyleSheet(
+            "background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;"
+        )
+        irom_layout.addWidget(self.irom_info_text)
+        self.irom_input_path = None
+        self.tabs.addTab(irom_widget, "iROM Patcher")
 
         # DTC Tab
         dtc_widget = QWidget()
@@ -410,7 +483,15 @@ class RFTXMainWindow(QMainWindow):
                         <li>Go to the <b>Flash</b> tab.</li>
                         <li>Matching tunes will be listed based on ECU info.</li>
                         <li>Click <b>Select .bin File</b>, choose a .bin file, then click <b>Flash ECU</b>.</li>
+                        <li><b>MG1/MD1</b>: OBD flash is <b>COMING SOON</b> — use <b>iROM Patcher</b> tab instead.</li>
                         <li>Ensure the battery is stable. Monitor the progress bar. Do not disconnect the cable or power during flashing.</li>
+                    </ul>
+                </li>
+                <li><b>iROM Patcher</b> (bench workflow):
+                    <ul>
+                        <li>Go to the <b>iROM Patcher</b> tab (no vehicle connection required).</li>
+                        <li>Click <b>Select iROM .bin</b>, then <b>Patch &amp; Save</b> to create an unlock/OBD-patched copy.</li>
+                        <li>Flash the patched BIN using your bench/boot-mode tool.</li>
                     </ul>
                 </li>
                 <li><b>Backup ECU</b>:
@@ -440,11 +521,28 @@ class RFTXMainWindow(QMainWindow):
                     </ul>
                 </li>
             </ol>
+            <h3 style='color: #00BFFF;'>MG1 / MD1 (B48, B58, etc.)</h3>
+            <p><b>OBD programming over ENET: COMING SOON.</b> These ECUs use authentication-protected
+            flash and cannot be fully programmed over OBD with RFTX yet.</p>
+            <p><b>Available now — iROM Patcher tab:</b></p>
+            <ol>
+                <li>Read the ECU on a <b>bench in boot mode (BSL)</b> to obtain the full BIN.</li>
+                <li>Open the <b>iROM Patcher</b> tab, select the BIN, and click <b>Patch &amp; Save</b>.</li>
+                <li>Write the patched BIN back using your bench/boot-mode tool.</li>
+            </ol>
+            <p>iROM patch logic is based on <b>BMW IROM PATCHER by Jtootie</b> (unlock + OBD bypass in the image).</p>
             <h3 style='color: #00BFFF;'>Safety Warnings</h3>
             <ul>
+                <li><b>USE AT YOUR OWN RISK</b>: ECU flashing and iROM patching can brick your ECU, void warranties, and may violate local laws. You assume all responsibility.</li>
                 <li><b>Stable Power</b>: Ensure a stable 12V+ power supply (e.g., car battery or charger) during flashing to avoid ECU damage.</li>
-                <li><b>Valid Tunes</b>: Use .bin files compatible with your ECU type (e.g., MSD80).</li>
-                <li><b>Legal</b>: ECU flashing may void warranties or violate local laws. Use responsibly.</li>
+                <li><b>Valid Tunes</b>: Use .bin files compatible with your ECU type (e.g., MSD80, MEVD17.2).</li>
+                <li><b>Backups</b>: Always keep an original BIN before patching or flashing.</li>
+            </ul>
+            <h3 style='color: #00BFFF;'>Credits</h3>
+            <ul>
+                <li><b>RFTX-TUNING</b> — RFTX Software source code and original programming</li>
+                <li><b>Chavezsd92</b> — ENET Mod</li>
+                <li><b>Jtootie</b> — BMW IROM PATCHER (iROM unlock/OBD patch logic)</li>
             </ul>
             <h3 style='color: #00BFFF;'>Contact Support</h3>
             <p>For help, contact us at: rftxtuning@gmail.com</p>
@@ -466,18 +564,31 @@ class RFTXMainWindow(QMainWindow):
         about_text.setReadOnly(True)
         about_text.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
         about_text.setHtml("""
-            <h2 style='color: #0078FF;'>About Us</h2>
-            <p>RFTX TUNING is dedicated to making BMW ECU tuning accessible to everyone.</p>
-            <p><b>Our Goal</b>: To make tuning free for everyone.</p>
-            <p><b>Our Mission</b>: To provide a free tuning solution. Soon we will be adding more support for other engines.</p>
-            <p><b>What's Next</b>: A new version will come out soon with enhanced features and broader compatibility.</p>
+            <h2 style='color: #0078FF;'>About RFTX TUNING</h2>
+            <p>RFTX TUNING is dedicated to making BMW ECU tuning accessible and affordable.</p>
+            <p><b>Our Goal</b>: Free and low-cost tuning tools for the BMW community.</p>
+            <p><b>MG1 / MD1 OBD Flash</b>: <span style='color:#FFCC66;'>COMING SOON</span> — use the
+            <b>iROM Patcher</b> tab for bench unlock workflow in the meantime.</p>
+            <h3 style='color: #00BFFF;'>Credits</h3>
+            <ul>
+                <li><b>RFTX-TUNING</b> — RFTX Software source code and original programming</li>
+                <li><b>Chavezsd92</b> — ENET Mod</li>
+                <li><b>Jtootie</b> — BMW IROM PATCHER (iROM unlock/OBD patch logic)</li>
+            </ul>
+            <h3 style='color: #FF8888;'>Disclaimer</h3>
+            <p><b>USE AT YOUR OWN RISK.</b> ECU flashing, diagnostic access, and iROM patching can
+            permanently damage your vehicle's ECU or cause dashboard faults. RFTX-TUNING and its
+            contributors are not liable for any damage, data loss, or legal consequences. Always
+            maintain stable power, keep backups, and verify file compatibility before proceeding.</p>
             <p>Contact: rftxtuning@gmail.com</p>
         """)
         about_layout.addWidget(about_text)
         self.tabs.addTab(about_widget, "About Us")
 
         # Footer
-        footer = QLabel("RFTX TUNING – Free BMW ECU Flasher | v1.0 | Contact: rftxtuning@gmail.com")
+        footer = QLabel(
+            "RFTX-TUNING | ENET Mod: Chavezsd92 | iROM: Jtootie | USE AT YOUR OWN RISK | v1.1"
+        )
         footer.setFont(QFont("Segoe UI", 9))
         footer.setAlignment(Qt.AlignCenter)
         footer.setStyleSheet("color: #666666; padding: 10px;")
@@ -641,6 +752,8 @@ class RFTXMainWindow(QMainWindow):
                 ecu_type_display = f"{ecu_type_display} ({system_name})"
             self.ecu_info_labels["ECU Type"].setText(ecu_type_display)
             self.ecu_info_labels["Bootloader Mode"].setText(str(self.ecu_info.get('in_bootloader', False)))
+            ecu_type = (self.ecu_info.get('ecu_type') or '').upper()
+            self.mg1_notice_label.setVisible(ecu_type in ('MG1', 'MD1'))
             try:
                 tunes = self.tune_matcher.find_matching_tunes(
                     self.ecu_info.get('vin') or '',
@@ -661,6 +774,87 @@ class RFTXMainWindow(QMainWindow):
                 ))
         else:
             QMessageBox.critical(self, "Error", message)
+
+    def _ecu_type_is_authenticated(self) -> bool:
+        """True for MG1/MD1 and similar auth-protected ECUs."""
+        ecu_type = (self.ecu_info.get('ecu_type') or self.flasher.ecu_type or '').upper()
+        return ecu_type in ('MG1', 'MD1')
+
+    def on_irom_select_clicked(self):
+        file_name, _ = QFileDialog.getOpenFileName(
+            self, "Select iROM BIN", "", "Binary Files (*.bin);;All Files (*)"
+        )
+        if not file_name:
+            return
+        if not os.path.exists(file_name) or os.path.getsize(file_name) == 0:
+            QMessageBox.critical(self, "Error", "Invalid or empty .bin file")
+            return
+        with open(file_name, "rb") as f:
+            data = f.read()
+        self.irom_input_path = file_name
+        self.irom_file_label.setText(f"Selected: {os.path.basename(file_name)} ({len(data) / 1024 / 1024:.2f} MB)")
+        lines = [f"File: {file_name}", f"Size: {len(data):,} bytes"]
+        generation = detect_irom(data)
+        if generation:
+            meta = describe_irom(data)
+            lines.append(f"Generation: {generation}")
+            for key in ("firmware_version", "engine", "chassis", "prg"):
+                if meta.get(key):
+                    lines.append(f"{key.replace('_', ' ').title()}: {meta[key]}")
+            patched, logs = patch_irom(data)
+            lines.append("")
+            lines.append("Patch preview:")
+            lines.extend(f"  {line}" for line in logs)
+            if patched != data:
+                lines.append("")
+                lines.append("Ready to patch — click 'Patch & Save' to write the unlocked BIN.")
+            else:
+                lines.append("")
+                lines.append("No changes needed (already patched or patch not applicable).")
+            self.irom_patch_button.setEnabled(True)
+        else:
+            lines.append("")
+            lines.append("No supported iROM signature found (Gen1/Gen2).")
+            lines.append("This tool patches Bosch iROM images for bench unlock workflow.")
+            self.irom_patch_button.setEnabled(False)
+        self.irom_info_text.setPlainText("\n".join(lines))
+
+    def on_irom_patch_clicked(self):
+        if not self.irom_input_path:
+            QMessageBox.warning(self, "Error", "Select an iROM .bin file first")
+            return
+        default_name = os.path.splitext(os.path.basename(self.irom_input_path))[0] + "_PATCHED.bin"
+        save_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Patched iROM", default_name, "Binary Files (*.bin)"
+        )
+        if not save_path:
+            return
+        reply = QMessageBox.warning(
+            self,
+            "Confirm iROM Patch",
+            "USE AT YOUR OWN RISK.\n\n"
+            "This will write an unlock/OBD-patched copy of your BIN.\n"
+            "Flashing the wrong file can permanently damage your ECU.\n\n"
+            "Only use patched files with the correct bench/boot-mode workflow.\n\n"
+            "Continue?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            changed, logs = patch_irom_file(self.irom_input_path, save_path)
+            result_lines = [f"Saved: {save_path}", ""] + logs
+            if changed:
+                result_lines.append("")
+                result_lines.append("Patch applied successfully.")
+            else:
+                result_lines.append("")
+                result_lines.append("File saved (no byte changes were required).")
+            self.irom_info_text.setPlainText("\n".join(result_lines))
+            QMessageBox.information(self, "iROM Patch Complete", f"Patched file saved to:\n{save_path}")
+        except Exception as e:
+            QMessageBox.critical(self, "Patch Failed", str(e))
 
     def on_select_file_clicked(self):
         if not self.flasher.connected:
@@ -691,12 +885,15 @@ class RFTXMainWindow(QMainWindow):
                     self,
                     "iROM Tune Detected",
                     "\n".join(details)
-                    + "\n\nThis patches the flash image (unlock + OBD bypass). "
-                    "It is not the live diagnostic seed/key used during UDS security access.",
+                    + "\n\nThis patches the flash image (unlock + OBD bypass) based on "
+                    "BMW IROM PATCHER by Jtootie.\n"
+                    "USE AT YOUR OWN RISK — bench/boot workflow recommended for MG1.",
                 )
             self.selected_file_label.setText(f"Selected: {label}")
-            self.flash_button.setEnabled(True)
             self.selected_file = file_name
+            self.flash_button.setEnabled(not self._ecu_type_is_authenticated())
+            if self._ecu_type_is_authenticated():
+                self.flash_button.setToolTip("MG1/MD1 OBD flash — COMING SOON. Use iROM Patcher tab.")
         else:
             self.selected_file_label.setText("No file selected")
             self.flash_button.setEnabled(False)
@@ -728,6 +925,18 @@ class RFTXMainWindow(QMainWindow):
             return
         if not self._require_flashable_target():
             return
+        if self._ecu_type_is_authenticated():
+            QMessageBox.information(
+                self,
+                "MG1 / MD1 — Coming Soon",
+                "OBD flash programming for MG1/MD1 over ENET is COMING SOON in RFTX.\n\n"
+                "For now, use the iROM Patcher tab:\n"
+                "  1. Bench/boot read → full BIN\n"
+                "  2. Patch & Save in iROM Patcher (credit: Jtootie)\n"
+                "  3. Write back via bench tool\n\n"
+                "USE AT YOUR OWN RISK.",
+            )
+            return
         reply = QMessageBox.warning(
             self, "Programming Preconditions",
             "Before flashing, confirm:\n\n"
@@ -756,6 +965,16 @@ class RFTXMainWindow(QMainWindow):
             QMessageBox.warning(self, "Error", "Please connect to the ECU first")
             return
         if not self._require_flashable_target():
+            return
+        if self._ecu_type_is_authenticated():
+            QMessageBox.information(
+                self,
+                "MG1 / MD1 — Coming Soon",
+                "OBD backup for MG1/MD1 over ENET is COMING SOON in RFTX.\n\n"
+                "Use a bench/boot-mode read to obtain the full BIN, then patch it "
+                "in the iROM Patcher tab.\n\n"
+                "USE AT YOUR OWN RISK.",
+            )
             return
         file_name, _ = QFileDialog.getSaveFileName(self, "Save Backup File", "", "Binary Files (*.bin)")
         if file_name:
@@ -822,7 +1041,10 @@ class RFTXMainWindow(QMainWindow):
 
     def on_operation_finished(self, success, message, data):
         self.select_file_button.setEnabled(True)
-        self.flash_button.setEnabled(hasattr(self, 'selected_file') and self.selected_file is not None)
+        self.flash_button.setEnabled(
+            hasattr(self, 'selected_file') and self.selected_file is not None
+            and not self._ecu_type_is_authenticated()
+        )
         self.backup_button.setEnabled(True)
         self.read_dtc_button.setEnabled(True)
         self.clear_dtc_button.setEnabled(True)

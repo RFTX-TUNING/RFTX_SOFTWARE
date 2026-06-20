@@ -1,3 +1,21 @@
+"""RFTX BMW ECU Flasher — RFTX-TUNING (source code and original programming).
+
+Credits:
+  - ENET Mod by Chavezsd92
+  - iROM unlock/OBD patch logic based on BMW IROM PATCHER by Jtootie
+
+USE AT YOUR OWN RISK. ECU flashing and patching can permanently damage your vehicle.
+"""
+
+"""RFTX BMW ECU Flasher — RFTX-TUNING (source code and original programming).
+
+Credits:
+  - ENET Mod by Chavezsd92
+  - iROM unlock/OBD patch logic based on BMW IROM PATCHER by Jtootie
+
+USE AT YOUR OWN RISK. ECU flashing and patching can permanently damage your vehicle.
+"""
+
 import os
 import sys
 import time
@@ -1845,14 +1863,15 @@ class BMWFlasher:
 
     def _bench_workflow_message(self) -> str:
         return (
-            f"{self.ecu_type} is an authentication-protected Bosch ECU. Reprogramming "
-            "over OBD/UDS is not possible because it does not expose security access "
-            "(0x27) and the flash is signature-checked.\n\n"
-            "Recommended workflow:\n"
+            f"{self.ecu_type} OBD programming over ENET — COMING SOON in RFTX.\n\n"
+            f"{self.ecu_type} is an authentication-protected Bosch ECU. Full reprogramming "
+            "over OBD/UDS is not available yet because this ECU does not expose classic "
+            "security access (0x27) and flash content is signature-checked.\n\n"
+            "Available now — use the iROM Patcher tab in RFTX:\n"
             "  1. Read the ECU on a bench in boot mode (BSL) to get the full BIN.\n"
-            "  2. Apply the iROM unlock/OBD patch to that BIN (RFTX patches it at flash time).\n"
-            "  3. Write the patched BIN back via the bench/boot-mode tool.\n"
-            "Once an unlock-patched image is on the ECU, OBD flashing may become available."
+            "  2. Open the iROM Patcher tab and patch the BIN (unlock + OBD bypass).\n"
+            "  3. Write the patched BIN back via your bench/boot-mode tool.\n\n"
+            "USE AT YOUR OWN RISK. Incorrect patching or flashing can brick your ECU."
         )
 
     @staticmethod

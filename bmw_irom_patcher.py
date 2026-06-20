@@ -1,7 +1,10 @@
-"""BMW iROM unlock/OBD patch logic (from BMW IROM PATCHER v2.2).
+"""BMW iROM unlock/OBD patch logic (from BMW IROM PATCHER v2.2 by Jtootie).
 
 Patches full iROM flash images so DME protection/OBD blocks are bypassed in the
 binary before flashing. This is not a live UDS 0x27 seed/key algorithm.
+
+USE AT YOUR OWN RISK. Incorrect patching or flashing can permanently damage
+your ECU. Always keep a backup of the original BIN.
 """
 
 from __future__ import annotations
@@ -128,3 +131,16 @@ def patch_irom(data: bytes) -> Tuple[bytes, List[str]]:
         logs.append(f"Chassis: {meta['chassis']}")
 
     return bytes(patched), logs
+
+
+def patch_irom_file(input_path: str, output_path: str) -> Tuple[bool, List[str]]:
+    """Read a BIN, apply iROM patches, and write the result. Returns (changed, log_lines)."""
+    with open(input_path, "rb") as f:
+        data = f.read()
+    if not data:
+        return False, ["Input file is empty"]
+
+    patched, logs = patch_irom(data)
+    with open(output_path, "wb") as f:
+        f.write(patched)
+    return patched != data, logs
