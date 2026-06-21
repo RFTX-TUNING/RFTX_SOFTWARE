@@ -1,6 +1,8 @@
 # RFTX TUNING – BMW ECU Flasher
 
-**v1.1** — Free BMW ECU flashing and diagnostic tool with support for **K+DCAN** and **ENET** interfaces. Communicates with engine control units over CAN using ISO-TP (K+DCAN) or HSFZ over Ethernet (ENET).
+**v1.1.1** — Free BMW ECU flashing and diagnostic tool with support for **K+DCAN** and **ENET** interfaces. Communicates with engine control units over CAN using ISO-TP (K+DCAN) or HSFZ over Ethernet (ENET).
+
+> **Latest:** v1.1.1 — M Sport cyan UI theme. See [RELEASE_NOTES_v1.1.1.md](RELEASE_NOTES_v1.1.1.md).
 
 > **USE AT YOUR OWN RISK.** ECU flashing, diagnostic access, and iROM patching can permanently damage your vehicle, void warranties, and may violate local laws. You assume all responsibility. Always keep backups and use stable 12V+ power during any operation.
 
@@ -184,6 +186,7 @@ RFTX_SOFTWARE/
 ├── bmw_irom_patcher.py # iROM unlock/OBD patch (based on Jtootie)
 ├── tune_matcher.py    # Tune package matching logic
 ├── tunes/             # Optional tune files (not included)
+├── RELEASE_NOTES_v1.1.1.md
 └── README.md
 ```
 

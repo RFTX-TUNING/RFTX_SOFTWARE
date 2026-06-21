@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (
     QLabel, QProgressBar, QComboBox, QMessageBox, QFileDialog, QTabWidget,
     QTextEdit, QSplashScreen, QToolTip, QGridLayout, QLineEdit
 )
-from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
+from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS, FLASHABLE_HSFZ_TARGETS
 from tune_matcher import TuneMatcher
@@ -25,6 +25,227 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger('RFTX.GUI')
+
+
+class MSportTheme:
+    """Subtle cyan-on-charcoal theme inspired by BMW M Sport trim."""
+
+    BG_DEEP = "#0A0A0C"
+    BG_WINDOW = "#121418"
+    BG_PANEL = "#1A1D22"
+    BG_INPUT = "#232830"
+    BG_HOVER = "#2A3038"
+    ACCENT = "#00C8E8"
+    ACCENT_DIM = "#008FA8"
+    ACCENT_BRIGHT = "#5CE1FF"
+    ACCENT_BORDER = "#1E6B7A"
+    TEXT = "#E8EAED"
+    TEXT_MUTED = "#9CA3AD"
+    TEXT_DIM = "#6B7280"
+    ERROR = "#FF6B6B"
+    WARNING_TEXT = "#E8C547"
+    WARNING_BG = "#1E1B14"
+    WARNING_BORDER = "#7A6520"
+    DANGER_BG = "#221518"
+    DANGER_BORDER = "#8B3040"
+
+    @classmethod
+    def apply_palette(cls, widget) -> None:
+        palette = QPalette()
+        palette.setColor(QPalette.Window, QColor(cls.BG_WINDOW))
+        palette.setColor(QPalette.WindowText, QColor(cls.TEXT))
+        palette.setColor(QPalette.Base, QColor(cls.BG_INPUT))
+        palette.setColor(QPalette.AlternateBase, QColor(cls.BG_PANEL))
+        palette.setColor(QPalette.Text, QColor(cls.TEXT))
+        palette.setColor(QPalette.Button, QColor(cls.BG_PANEL))
+        palette.setColor(QPalette.ButtonText, QColor(cls.TEXT))
+        palette.setColor(QPalette.Highlight, QColor(cls.ACCENT_DIM))
+        palette.setColor(QPalette.HighlightedText, QColor(cls.BG_DEEP))
+        widget.setPalette(palette)
+
+    @classmethod
+    def global_stylesheet(cls) -> str:
+        return f"""
+            QMainWindow, QWidget {{
+                background-color: {cls.BG_WINDOW};
+                color: {cls.TEXT};
+            }}
+            QLabel {{
+                color: {cls.TEXT};
+            }}
+            QComboBox, QLineEdit {{
+                padding: 6px;
+                background: {cls.BG_INPUT};
+                color: {cls.TEXT};
+                border: 1px solid {cls.ACCENT_BORDER};
+                border-radius: 4px;
+            }}
+            QComboBox:hover, QLineEdit:hover {{
+                border-color: {cls.ACCENT};
+            }}
+            QComboBox::drop-down {{
+                border: none;
+            }}
+            QComboBox QAbstractItemView {{
+                background: {cls.BG_INPUT};
+                color: {cls.TEXT};
+                selection-background-color: {cls.ACCENT_DIM};
+            }}
+            QTextEdit {{
+                background: {cls.BG_INPUT};
+                color: {cls.TEXT};
+                padding: 10px;
+                border: 1px solid {cls.ACCENT_BORDER};
+                border-radius: 4px;
+            }}
+            QScrollBar:vertical {{
+                background: {cls.BG_PANEL};
+                width: 10px;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {cls.ACCENT_BORDER};
+                border-radius: 4px;
+                min-height: 24px;
+            }}
+            QScrollBar::handle:vertical:hover {{
+                background: {cls.ACCENT};
+            }}
+        """
+
+    @classmethod
+    def header_style(cls) -> str:
+        return f"""
+            QWidget {{
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 {cls.BG_PANEL}, stop:1 {cls.BG_DEEP});
+                border-left: 4px solid {cls.ACCENT};
+                border-bottom: 2px solid {cls.ACCENT_DIM};
+                border-radius: 6px;
+                padding: 10px;
+            }}
+        """
+
+    @classmethod
+    def tabs_style(cls) -> str:
+        return f"""
+            QTabWidget::pane {{
+                border: 1px solid {cls.ACCENT_BORDER};
+                background: {cls.BG_PANEL};
+                margin: 5px;
+                border-radius: 4px;
+            }}
+            QTabBar::tab {{
+                background: {cls.BG_INPUT};
+                color: {cls.TEXT_MUTED};
+                padding: 10px 18px;
+                border: 1px solid {cls.ACCENT_BORDER};
+                border-bottom: none;
+                border-top-left-radius: 4px;
+                border-top-right-radius: 4px;
+                margin-right: 3px;
+            }}
+            QTabBar::tab:selected {{
+                background: {cls.BG_PANEL};
+                color: {cls.ACCENT_BRIGHT};
+                border-color: {cls.ACCENT};
+                border-bottom: 2px solid {cls.ACCENT};
+            }}
+            QTabBar::tab:hover {{
+                background: {cls.BG_HOVER};
+                color: {cls.TEXT};
+            }}
+        """
+
+    @classmethod
+    def button_style(cls) -> str:
+        return f"""
+            QPushButton {{
+                background: {cls.BG_INPUT};
+                color: {cls.TEXT};
+                border: 1px solid {cls.ACCENT};
+                border-radius: 4px;
+                padding: 8px 14px;
+                font: 12pt "Segoe UI Semibold", "Segoe UI";
+            }}
+            QPushButton:hover {{
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {cls.ACCENT_DIM}, stop:1 {cls.ACCENT});
+                color: {cls.BG_DEEP};
+                border-color: {cls.ACCENT_BRIGHT};
+            }}
+            QPushButton:pressed {{
+                background: {cls.ACCENT_DIM};
+                color: {cls.TEXT};
+            }}
+            QPushButton:disabled {{
+                background: {cls.BG_PANEL};
+                color: {cls.TEXT_DIM};
+                border-color: {cls.ACCENT_BORDER};
+            }}
+        """
+
+    @classmethod
+    def progress_style(cls) -> str:
+        return f"""
+            QProgressBar {{
+                background: {cls.BG_INPUT};
+                border: 1px solid {cls.ACCENT_BORDER};
+                border-radius: 5px;
+                text-align: center;
+                color: {cls.TEXT};
+            }}
+            QProgressBar::chunk {{
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 {cls.ACCENT_DIM}, stop:1 {cls.ACCENT_BRIGHT});
+                border-radius: 4px;
+            }}
+        """
+
+    @classmethod
+    def ecu_value_style(cls) -> str:
+        return (
+            f"color: {cls.TEXT_MUTED}; background: {cls.BG_INPUT}; "
+            f"padding: 8px; border-radius: 4px; border: 1px solid {cls.ACCENT_BORDER};"
+        )
+
+    @classmethod
+    def section_title_style(cls) -> str:
+        return f"color: {cls.ACCENT_BRIGHT}; padding: 10px; letter-spacing: 1px;"
+
+    @classmethod
+    def notice_warning_style(cls) -> str:
+        return (
+            f"color: {cls.WARNING_TEXT}; background: {cls.WARNING_BG}; padding: 10px; "
+            f"border: 1px solid {cls.WARNING_BORDER}; border-left: 4px solid {cls.ACCENT}; "
+            f"border-radius: 4px;"
+        )
+
+    @classmethod
+    def notice_danger_style(cls) -> str:
+        return (
+            f"color: {cls.ERROR}; background: {cls.DANGER_BG}; padding: 10px; "
+            f"border: 1px solid {cls.DANGER_BORDER}; border-left: 4px solid {cls.ERROR}; "
+            f"border-radius: 4px;"
+        )
+
+    @classmethod
+    def panel_style(cls) -> str:
+        return (
+            f"background: {cls.BG_INPUT}; color: {cls.TEXT}; padding: 10px; "
+            f"border: 1px solid {cls.ACCENT_BORDER}; border-radius: 4px;"
+        )
+
+    @classmethod
+    def footer_style(cls) -> str:
+        return (
+            f"color: {cls.TEXT_DIM}; padding: 10px; "
+            f"border-top: 1px solid {cls.ACCENT_BORDER}; letter-spacing: 0.5px;"
+        )
+
+    @classmethod
+    def splash_style(cls) -> str:
+        return f"background-color: {cls.BG_DEEP}; border: 2px solid {cls.ACCENT_DIM};"
+
 
 class FlasherThread(QThread):
     """Thread for running BMWFlasher operations."""
@@ -103,17 +324,9 @@ class RFTXMainWindow(QMainWindow):
         self.setGeometry(100, 100, 1100, 800)
         self.setWindowIcon(QIcon("icon.png"))  # Optional: add an icon.png file
 
-        # Set dark theme
-        palette = QPalette()
-        palette.setColor(QPalette.Window, QColor(28, 28, 28))
-        palette.setColor(QPalette.WindowText, Qt.white)
-        palette.setColor(QPalette.Base, QColor(38, 38, 38))
-        palette.setColor(QPalette.AlternateBase, QColor(48, 48, 48))
-        palette.setColor(QPalette.Text, Qt.white)
-        palette.setColor(QPalette.Button, QColor(58, 58, 58))
-        palette.setColor(QPalette.ButtonText, Qt.white)
-        palette.setColor(QPalette.Highlight, QColor(0, 120, 255))
-        self.setPalette(palette)
+        T = MSportTheme
+        MSportTheme.apply_palette(self)
+        self.setStyleSheet(T.global_stylesheet())
 
         # Central widget and layout
         central_widget = QWidget()
@@ -122,56 +335,38 @@ class RFTXMainWindow(QMainWindow):
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(10)
 
-        # Header with enhanced banner
+        # Header — M Sport stripe accent
         header_widget = QWidget()
-        header_widget.setStyleSheet("""
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0078FF, stop:1 #00BFFF);
-            border-radius: 8px;
-            padding: 10px;
-        """)
+        header_widget.setStyleSheet(T.header_style())
         header_layout = QHBoxLayout(header_widget)
+        stripe_label = QLabel("///")
+        stripe_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
+        stripe_label.setStyleSheet(f"color: {T.ACCENT}; padding: 0 6px 0 2px; border: none; background: transparent;")
+        header_layout.addWidget(stripe_label)
         header_label = QLabel("RFTX TUNING")
         header_label.setFont(QFont("Segoe UI", 24, QFont.Bold))
-        header_label.setStyleSheet("color: white; padding: 5px;")
+        header_label.setStyleSheet(f"color: {T.TEXT}; padding: 5px; border: none; background: transparent;")
         header_layout.addWidget(header_label)
+        m_sport_tag = QLabel("M SPORT")
+        m_sport_tag.setFont(QFont("Segoe UI", 9, QFont.Bold))
+        m_sport_tag.setStyleSheet(
+            f"color: {T.BG_DEEP}; background: {T.ACCENT}; padding: 3px 8px; "
+            f"border-radius: 3px; letter-spacing: 2px; border: none;"
+        )
+        header_layout.addWidget(m_sport_tag)
         header_layout.addStretch()
         credit_label = QLabel("ENET Mod: Chavezsd92")
         credit_label.setFont(QFont("Segoe UI", 9))
-        credit_label.setStyleSheet("color: #E0E0E0; padding: 5px;")
+        credit_label.setStyleSheet(f"color: {T.TEXT_MUTED}; padding: 5px; border: none; background: transparent;")
         header_layout.addWidget(credit_label)
         main_layout.addWidget(header_widget)
 
         # Tabs
         self.tabs = QTabWidget()
-        self.tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #0078FF; background: #262626; margin: 5px; }
-            QTabBar::tab { 
-                background: #3A3A3A; 
-                color: white; 
-                padding: 10px 20px; 
-                border-radius: 4px; 
-                margin-right: 2px; 
-            }
-            QTabBar::tab:selected { 
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0078FF, stop:1 #00BFFF); 
-                color: white; 
-            }
-            QTabBar::tab:hover { background: #4A4A4A; }
-        """)
+        self.tabs.setStyleSheet(T.tabs_style())
         main_layout.addWidget(self.tabs)
 
-        # Button style
-        button_style = """
-            QPushButton {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0078FF, stop:1 #00BFFF);
-                color: white;
-                border-radius: 5px;
-                padding: 8px;
-                font: 12pt "Segoe UI";
-            }
-            QPushButton:hover { background: #00BFFF; }
-            QPushButton:disabled { background: #666666; color: #AAAAAA; }
-        """
+        button_style = T.button_style()
 
         # Home Tab
         home_widget = QWidget()
@@ -180,7 +375,7 @@ class RFTXMainWindow(QMainWindow):
         home_label = QLabel("Connect to Your BMW ECU")
         home_label.setFont(QFont("Segoe UI", 16))
         home_label.setAlignment(Qt.AlignCenter)
-        home_label.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        home_label.setStyleSheet(T.section_title_style())
         home_layout.addWidget(home_label)
 
         port_group = QWidget()
@@ -194,7 +389,10 @@ class RFTXMainWindow(QMainWindow):
         self.interface_combo.addItem("ENET (HSFZ)", BMWFlasher.INTERFACE_ENET)
         self.interface_combo.addItem("ENET (DoIP)", BMWFlasher.INTERFACE_DOIP)
         self.interface_combo.addItem("ENET CAN Tunnel", BMWFlasher.INTERFACE_ENET_CAN)
-        self.interface_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.interface_combo.setStyleSheet(
+            f"padding: 6px; background: {T.BG_INPUT}; color: {T.TEXT}; "
+            f"border: 1px solid {T.ACCENT_BORDER}; border-radius: 4px;"
+        )
         self.interface_combo.currentIndexChanged.connect(self.on_interface_changed)
         interface_row.addWidget(interface_label)
         interface_row.addWidget(self.interface_combo)
@@ -206,7 +404,10 @@ class RFTXMainWindow(QMainWindow):
         port_label.setFont(QFont("Segoe UI", 12))
         self.port_combo = QComboBox()
         self.port_combo.addItems(self.flasher.find_available_ports())
-        self.port_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.port_combo.setStyleSheet(
+            f"padding: 6px; background: {T.BG_INPUT}; color: {T.TEXT}; "
+            f"border: 1px solid {T.ACCENT_BORDER}; border-radius: 4px;"
+        )
         kdcan_layout.addWidget(port_label)
         kdcan_layout.addWidget(self.port_combo)
         port_layout.addWidget(self.kdcan_row)
@@ -216,7 +417,10 @@ class RFTXMainWindow(QMainWindow):
         enet_label = QLabel("Gateway IP:")
         enet_label.setFont(QFont("Segoe UI", 12))
         self.enet_host_input = QLineEdit(HSFZ_DEFAULT_HOST)
-        self.enet_host_input.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.enet_host_input.setStyleSheet(
+            f"padding: 6px; background: {T.BG_INPUT}; color: {T.TEXT}; "
+            f"border: 1px solid {T.ACCENT_BORDER}; border-radius: 4px;"
+        )
         self.enet_target_label = QLabel("ECU Target:")
         self.enet_target_label.setFont(QFont("Segoe UI", 12))
         self.enet_target_combo = QComboBox()
@@ -225,7 +429,10 @@ class RFTXMainWindow(QMainWindow):
         dme_index = self.enet_target_combo.findData(HSFZ_ECU_TARGETS["DME (Engine)"])
         if dme_index >= 0:
             self.enet_target_combo.setCurrentIndex(dme_index)
-        self.enet_target_combo.setStyleSheet("padding: 5px; background: #3A3A3A; color: white;")
+        self.enet_target_combo.setStyleSheet(
+            f"padding: 6px; background: {T.BG_INPUT}; color: {T.TEXT}; "
+            f"border: 1px solid {T.ACCENT_BORDER}; border-radius: 4px;"
+        )
         self.discover_enet_button = QPushButton("Discover")
         self.discover_enet_button.setStyleSheet(button_style)
         self.discover_enet_button.clicked.connect(self.on_discover_enet_clicked)
@@ -258,10 +465,10 @@ class RFTXMainWindow(QMainWindow):
         for i, text in enumerate(labels):
             label = QLabel(text)
             label.setFont(QFont("Segoe UI", 12))
-            label.setStyleSheet("color: #FFFFFF;")
+            label.setStyleSheet(f"color: {T.TEXT};")
             value = QLabel("Not connected")
             value.setFont(QFont("Segoe UI", 12))
-            value.setStyleSheet("color: #BBBBBB; background: #3A3A3A; padding: 8px; border-radius: 4px;")
+            value.setStyleSheet(T.ecu_value_style())
             ecu_info_layout.addWidget(label, i, 0)
             ecu_info_layout.addWidget(value, i, 1)
             self.ecu_info_labels[text.strip(":")] = value
@@ -276,7 +483,7 @@ class RFTXMainWindow(QMainWindow):
         flash_label = QLabel("Flash Your ECU")
         flash_label.setFont(QFont("Segoe UI", 16))
         flash_label.setAlignment(Qt.AlignCenter)
-        flash_label.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        flash_label.setStyleSheet(T.section_title_style())
         flash_layout.addWidget(flash_label)
 
         self.mg1_notice_label = QLabel(
@@ -285,9 +492,7 @@ class RFTXMainWindow(QMainWindow):
         )
         self.mg1_notice_label.setWordWrap(True)
         self.mg1_notice_label.setFont(QFont("Segoe UI", 10))
-        self.mg1_notice_label.setStyleSheet(
-            "color: #FFCC66; background: #3A3020; padding: 10px; border: 1px solid #CC9900; border-radius: 4px;"
-        )
+        self.mg1_notice_label.setStyleSheet(T.notice_warning_style())
         self.mg1_notice_label.setVisible(False)
         flash_layout.addWidget(self.mg1_notice_label)
 
@@ -308,35 +513,24 @@ class RFTXMainWindow(QMainWindow):
 
         self.selected_file_label = QLabel("No file selected")
         self.selected_file_label.setFont(QFont("Segoe UI", 12))
-        self.selected_file_label.setStyleSheet("color: #BBBBBB; padding: 5px;")
+        self.selected_file_label.setStyleSheet(f"color: {T.TEXT_MUTED}; padding: 5px;")
         flash_layout.addWidget(self.selected_file_label)
 
         self.progress_bar = QProgressBar()
         self.progress_bar.setTextVisible(True)
-        self.progress_bar.setStyleSheet("""
-            QProgressBar { 
-                background: #3A3A3A; 
-                border: 1px solid #0078FF; 
-                border-radius: 5px; 
-                text-align: center; 
-                color: white; 
-            }
-            QProgressBar::chunk { 
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0078FF, stop:1 #00BFFF); 
-            }
-        """)
+        self.progress_bar.setStyleSheet(T.progress_style())
         flash_layout.addWidget(self.progress_bar)
 
         self.status_label = QLabel("")
         self.status_label.setFont(QFont("Segoe UI", 12))
-        self.status_label.setStyleSheet("color: #FF4444; padding: 5px;")
+        self.status_label.setStyleSheet(f"color: {T.ERROR}; padding: 5px;")
         self.status_label.setAlignment(Qt.AlignCenter)
         flash_layout.addWidget(self.status_label)
 
         self.tune_list = QTextEdit()
         self.tune_list.setReadOnly(True)
         self.tune_list.setPlaceholderText("Matching tunes will appear here after ECU info is read")
-        self.tune_list.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
+        self.tune_list.setStyleSheet(T.panel_style())
         flash_layout.addWidget(self.tune_list)
         flash_layout.addStretch()
         self.tabs.addTab(flash_widget, "Flash")
@@ -348,12 +542,12 @@ class RFTXMainWindow(QMainWindow):
         irom_title = QLabel("iROM Unlock / OBD Patch Tool")
         irom_title.setFont(QFont("Segoe UI", 16))
         irom_title.setAlignment(Qt.AlignCenter)
-        irom_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        irom_title.setStyleSheet(T.section_title_style())
         irom_layout.addWidget(irom_title)
 
         irom_credit = QLabel("iROM patch logic based on BMW IROM PATCHER by Jtootie")
         irom_credit.setFont(QFont("Segoe UI", 9))
-        irom_credit.setStyleSheet("color: #AAAAAA; padding: 2px;")
+        irom_credit.setStyleSheet(f"color: {T.TEXT_MUTED}; padding: 2px;")
         irom_credit.setAlignment(Qt.AlignCenter)
         irom_layout.addWidget(irom_credit)
 
@@ -364,9 +558,7 @@ class RFTXMainWindow(QMainWindow):
         )
         irom_warning.setWordWrap(True)
         irom_warning.setFont(QFont("Segoe UI", 10))
-        irom_warning.setStyleSheet(
-            "color: #FF8888; background: #3A2020; padding: 10px; border: 1px solid #CC4444; border-radius: 4px;"
-        )
+        irom_warning.setStyleSheet(T.notice_danger_style())
         irom_layout.addWidget(irom_warning)
 
         irom_button_row = QHBoxLayout()
@@ -383,15 +575,13 @@ class RFTXMainWindow(QMainWindow):
 
         self.irom_file_label = QLabel("No file selected")
         self.irom_file_label.setFont(QFont("Segoe UI", 11))
-        self.irom_file_label.setStyleSheet("color: #BBBBBB; padding: 5px;")
+        self.irom_file_label.setStyleSheet(f"color: {T.TEXT_MUTED}; padding: 5px;")
         irom_layout.addWidget(self.irom_file_label)
 
         self.irom_info_text = QTextEdit()
         self.irom_info_text.setReadOnly(True)
         self.irom_info_text.setPlaceholderText("Select an iROM BIN to see detection details and patch preview")
-        self.irom_info_text.setStyleSheet(
-            "background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;"
-        )
+        self.irom_info_text.setStyleSheet(T.panel_style())
         irom_layout.addWidget(self.irom_info_text)
         self.irom_input_path = None
         self.tabs.addTab(irom_widget, "iROM Patcher")
@@ -413,7 +603,7 @@ class RFTXMainWindow(QMainWindow):
         self.dtc_list = QTextEdit()
         self.dtc_list.setReadOnly(True)
         self.dtc_list.setPlaceholderText("DTCs will appear here after reading")
-        self.dtc_list.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
+        self.dtc_list.setStyleSheet(T.panel_style())
         dtc_layout.addWidget(self.dtc_list)
         dtc_layout.addStretch()
         self.tabs.addTab(dtc_widget, "DTC")
@@ -425,7 +615,7 @@ class RFTXMainWindow(QMainWindow):
         self.log_text = QTextEdit()
         self.log_text.setReadOnly(True)
         self.log_text.setPlaceholderText("Operation logs will appear here")
-        self.log_text.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
+        self.log_text.setStyleSheet(T.panel_style())
         logs_layout.addWidget(self.log_text)
         self.tabs.addTab(logs_widget, "Logs")
 
@@ -453,21 +643,21 @@ class RFTXMainWindow(QMainWindow):
         help_title = QLabel("RFTX TUNING – User Guide")
         help_title.setFont(QFont("Segoe UI", 16))
         help_title.setAlignment(Qt.AlignCenter)
-        help_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        help_title.setStyleSheet(T.section_title_style())
         help_layout.addWidget(help_title)
 
         help_text = QTextEdit()
         help_text.setReadOnly(True)
-        help_text.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
-        help_text.setHtml("""
-            <h2 style='color: #0078FF;'>How to Use RFTX TUNING</h2>
+        help_text.setStyleSheet(T.panel_style())
+        help_text.setHtml(f"""
+            <h2 style='color: {T.ACCENT};'>How to Use RFTX TUNING</h2>
             <p>RFTX TUNING is a free tool for flashing BMW ECUs. Follow these steps to use the software safely and effectively.</p>
-            <h3 style='color: #00BFFF;'>Requirements</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Requirements</h3>
             <ul>
                 <li><b>Hardware</b>: K+DCAN cable, ENET cable, or ENET CAN tunnel adapter; BMW vehicle with supported ECU (e.g., MSD80, MEVD17.2), stable 12V+ power supply.</li>
                 <li><b>Files</b>: Valid .bin tune files in a <code>tunes/</code> directory. Optional: <code>tune_info.json</code> for tune matching.</li>
             </ul>
-            <h3 style='color: #00BFFF;'>Step-by-Step Guide</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Step-by-Step Guide</h3>
             <ol>
                 <li><b>Connect to ECU</b>:
                     <ul>
@@ -521,7 +711,7 @@ class RFTXMainWindow(QMainWindow):
                     </ul>
                 </li>
             </ol>
-            <h3 style='color: #00BFFF;'>MG1 / MD1 (B48, B58, etc.)</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>MG1 / MD1 (B48, B58, etc.)</h3>
             <p><b>OBD programming over ENET: COMING SOON.</b> These ECUs use authentication-protected
             flash and cannot be fully programmed over OBD with RFTX yet.</p>
             <p><b>Available now — iROM Patcher tab:</b></p>
@@ -531,20 +721,20 @@ class RFTXMainWindow(QMainWindow):
                 <li>Write the patched BIN back using your bench/boot-mode tool.</li>
             </ol>
             <p>iROM patch logic is based on <b>BMW IROM PATCHER by Jtootie</b> (unlock + OBD bypass in the image).</p>
-            <h3 style='color: #00BFFF;'>Safety Warnings</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Safety Warnings</h3>
             <ul>
                 <li><b>USE AT YOUR OWN RISK</b>: ECU flashing and iROM patching can brick your ECU, void warranties, and may violate local laws. You assume all responsibility.</li>
                 <li><b>Stable Power</b>: Ensure a stable 12V+ power supply (e.g., car battery or charger) during flashing to avoid ECU damage.</li>
                 <li><b>Valid Tunes</b>: Use .bin files compatible with your ECU type (e.g., MSD80, MEVD17.2).</li>
                 <li><b>Backups</b>: Always keep an original BIN before patching or flashing.</li>
             </ul>
-            <h3 style='color: #00BFFF;'>Credits</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Credits</h3>
             <ul>
                 <li><b>RFTX-TUNING</b> — RFTX Software source code and original programming</li>
                 <li><b>Chavezsd92</b> — ENET Mod</li>
                 <li><b>Jtootie</b> — BMW IROM PATCHER (iROM unlock/OBD patch logic)</li>
             </ul>
-            <h3 style='color: #00BFFF;'>Contact Support</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Contact Support</h3>
             <p>For help, contact us at: rftxtuning@gmail.com</p>
         """)
         help_layout.addWidget(help_text)
@@ -557,25 +747,25 @@ class RFTXMainWindow(QMainWindow):
         about_title = QLabel("About RFTX TUNING")
         about_title.setFont(QFont("Segoe UI", 16))
         about_title.setAlignment(Qt.AlignCenter)
-        about_title.setStyleSheet("color: #FFFFFF; padding: 10px;")
+        about_title.setStyleSheet(T.section_title_style())
         about_layout.addWidget(about_title)
 
         about_text = QTextEdit()
         about_text.setReadOnly(True)
-        about_text.setStyleSheet("background: #3A3A3A; color: white; padding: 10px; border: 1px solid #0078FF;")
-        about_text.setHtml("""
-            <h2 style='color: #0078FF;'>About RFTX TUNING</h2>
+        about_text.setStyleSheet(T.panel_style())
+        about_text.setHtml(f"""
+            <h2 style='color: {T.ACCENT};'>About RFTX TUNING</h2>
             <p>RFTX TUNING is dedicated to making BMW ECU tuning accessible and affordable.</p>
             <p><b>Our Goal</b>: Free and low-cost tuning tools for the BMW community.</p>
-            <p><b>MG1 / MD1 OBD Flash</b>: <span style='color:#FFCC66;'>COMING SOON</span> — use the
+            <p><b>MG1 / MD1 OBD Flash</b>: <span style='color:{T.WARNING_TEXT};'>COMING SOON</span> — use the
             <b>iROM Patcher</b> tab for bench unlock workflow in the meantime.</p>
-            <h3 style='color: #00BFFF;'>Credits</h3>
+            <h3 style='color: {T.ACCENT_BRIGHT};'>Credits</h3>
             <ul>
                 <li><b>RFTX-TUNING</b> — RFTX Software source code and original programming</li>
                 <li><b>Chavezsd92</b> — ENET Mod</li>
                 <li><b>Jtootie</b> — BMW IROM PATCHER (iROM unlock/OBD patch logic)</li>
             </ul>
-            <h3 style='color: #FF8888;'>Disclaimer</h3>
+            <h3 style='color: {T.ERROR};'>Disclaimer</h3>
             <p><b>USE AT YOUR OWN RISK.</b> ECU flashing, diagnostic access, and iROM patching can
             permanently damage your vehicle's ECU or cause dashboard faults. RFTX-TUNING and its
             contributors are not liable for any damage, data loss, or legal consequences. Always
@@ -587,11 +777,11 @@ class RFTXMainWindow(QMainWindow):
 
         # Footer
         footer = QLabel(
-            "RFTX-TUNING | ENET Mod: Chavezsd92 | iROM: Jtootie | USE AT YOUR OWN RISK | v1.1"
+            "RFTX-TUNING | ENET Mod: Chavezsd92 | iROM: Jtootie | USE AT YOUR OWN RISK | v1.1.1"
         )
         footer.setFont(QFont("Segoe UI", 9))
         footer.setAlignment(Qt.AlignCenter)
-        footer.setStyleSheet("color: #666666; padding: 10px;")
+        footer.setStyleSheet(T.footer_style())
         main_layout.addWidget(footer)
 
     def setup_logging(self):
@@ -612,12 +802,16 @@ class RFTXMainWindow(QMainWindow):
 
     def show_splash(self):
         """Show loading splash screen."""
+        T = MSportTheme
         splash = QSplashScreen(QPixmap(400, 200))
-        splash.setStyleSheet("background-color: #1C1C1C; color: #0078FF;")
-        label = QLabel("RFTX TUNING\nLoading...", splash)
+        splash.setStyleSheet(T.splash_style())
+        label = QLabel(f"///\nRFTX TUNING\nM SPORT", splash)
         label.setFont(QFont("Segoe UI", 18, QFont.Bold))
         label.setAlignment(Qt.AlignCenter)
-        label.setStyleSheet("color: #0078FF;")
+        label.setStyleSheet(
+            f"color: {T.ACCENT_BRIGHT}; background: transparent; "
+            f"border: none; letter-spacing: 2px;"
+        )
         label.resize(400, 200)
         splash.show()
         QApplication.processEvents()
@@ -1072,6 +1266,7 @@ class RFTXMainWindow(QMainWindow):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    MSportTheme.apply_palette(app)
     window = RFTXMainWindow()
     window.show_splash()
     window.show()
