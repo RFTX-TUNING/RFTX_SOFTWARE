@@ -68,6 +68,7 @@ class TuneMatcher:
         ecu_id: str,
         sw_version: str,
         ecu_type: str = None,
+        swfk_version: str = None,
     ) -> List[Dict]:
         """Find tunes that match the car's ECU information."""
         matching_tunes = []
@@ -79,7 +80,10 @@ class TuneMatcher:
             sw_version,
         )
         
-        logger.info(f"Searching for tunes matching ECU type: {ecu_type}, Engine: {engine_code}")
+        logger.info(
+            f"Searching for tunes matching ECU type: {ecu_type}, Engine: {engine_code}, "
+            f"SWFK: {swfk_version or 'unknown'}"
+        )
         
         # Scan all available tune zip files
         for zip_file in self.scan_available_tunes():
@@ -99,7 +103,8 @@ class TuneMatcher:
                         # Check if this tune matches the ECU
                         match_confidence = self._check_tune_match(
                             file, relative_path, tune_info, 
-                            vin, ecu_id, sw_version, ecu_type, engine_code
+                            vin, ecu_id, sw_version, ecu_type, engine_code,
+                            swfk_version=swfk_version,
                         )
                         
                         if match_confidence > 0:
@@ -225,17 +230,26 @@ class TuneMatcher:
     def _check_tune_match(self, filename: str, relative_path: str, 
                          tune_info: Optional[Dict], vin: str, 
                          ecu_id: str, sw_version: str,
-                         ecu_type: str, engine_code: str) -> int:
+                         ecu_type: str, engine_code: str,
+                         swfk_version: str = None) -> int:
         """
         Check if a tune matches the car's ECU.
         Returns a confidence score (0-100) where higher is better match.
         """
         confidence = 0
         path_and_file = (relative_path + '/' + filename).lower()
+        swfk_norm = (swfk_version or '').lower().replace(' ', '')
+        swfk_id = swfk_norm.split('-')[0] if swfk_norm else ''
         
         # If we have tune_info.json, use it for precise matching
         if tune_info:
             for tune in tune_info.get('tunes', []):
+                tune_swfk = (tune.get('swfk_version') or tune.get('swfk') or '').lower()
+                if swfk_version and tune_swfk and tune_swfk == swfk_norm:
+                    if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
+                        return 100
+                    confidence = max(confidence, 98)
+
                 # Check for direct ECU ID match
                 if tune.get('ecu_id') == ecu_id:
                     # Check if this specific bin file is mentioned
@@ -268,6 +282,10 @@ class TuneMatcher:
                     confidence = max(confidence, 70)
         
         # Direct matching based on path and filename
+        if swfk_norm and swfk_norm in path_and_file:
+            confidence = max(confidence, 95)
+        elif swfk_id and swfk_id in path_and_file:
+            confidence = max(confidence, 88)
         if ecu_id.lower() in path_and_file:
             confidence = max(confidence, 90)
         elif ecu_type.lower() in path_and_file:

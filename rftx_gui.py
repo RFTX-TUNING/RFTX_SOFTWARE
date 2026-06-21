@@ -13,6 +13,13 @@ from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from RFTX_FLASHER import BMWFlasher, HSFZ_DEFAULT_HOST, HSFZ_ECU_TARGETS, FLASHABLE_HSFZ_TARGETS
 from tune_matcher import TuneMatcher
 from bmw_irom_patcher import detect_irom, describe_irom, patch_irom, patch_irom_file
+from bmw_mevd_cal_patcher import (
+    classify_mevd_security,
+    detect_mevd_cal,
+    patch_cal,
+    patch_cal_file,
+    MEVD17_CAL_SIZE,
+)
 import logging
 
 # Configure logging
@@ -291,6 +298,30 @@ class FlasherThread(QThread):
                 try:
                     self.flasher.flash_ecu(self.kwargs.get("flash_file"), progress_callback)
                     self.finished.emit(True, "Flash completed successfully", {})
+                finally:
+                    self.flasher.restore_vehicle_after_diagnostic()
+            elif self.operation == "flash_cal":
+                self.status.emit("Partial cal flash in progress... Do not disconnect power.")
+                def progress_callback(percent):
+                    self.progress.emit(percent)
+                try:
+                    self.flasher.flash_cal_only(
+                        self.kwargs.get("flash_file", ""),
+                        progress_callback,
+                    )
+                    self.finished.emit(True, "Cal flash completed successfully", {})
+                finally:
+                    self.flasher.restore_vehicle_after_diagnostic()
+            elif self.operation == "flash_cal_patch":
+                self.status.emit("Patching and flashing cal sector (Wave1)...")
+                def progress_callback(percent):
+                    self.progress.emit(percent)
+                try:
+                    self.flasher.flash_cal_patch(
+                        self.kwargs.get("stock_cal_path"),
+                        progress_callback,
+                    )
+                    self.finished.emit(True, "Cal patch flash completed successfully", {})
                 finally:
                     self.flasher.restore_vehicle_after_diagnostic()
             elif self.operation == "read_dtcs":
@@ -585,6 +616,68 @@ class RFTXMainWindow(QMainWindow):
         irom_layout.addWidget(self.irom_info_text)
         self.irom_input_path = None
         self.tabs.addTab(irom_widget, "iROM Patcher")
+
+        # Cal Patcher Tab (MEVD17.2 Wave1 — offline patch + OBD partial cal flash)
+        cal_widget = QWidget()
+        cal_layout = QVBoxLayout(cal_widget)
+        cal_layout.setSpacing(10)
+        cal_title = QLabel("MEVD17.2 Wave1 Cal Patcher")
+        cal_title.setFont(QFont("Segoe UI", 16))
+        cal_title.setAlignment(Qt.AlignCenter)
+        cal_title.setStyleSheet(T.section_title_style())
+        cal_layout.addWidget(cal_title)
+
+        cal_warning = QLabel(
+            "USE AT YOUR OWN RISK. Cal patching and partial flashing can permanently "
+            "damage your ECU. Wave1 OBD cal flash requires ENET to DME 0x12, ignition ON, "
+            "engine OFF, Park, and stable 12V+ power. Add cal_refs/stock.bin + patched.bin "
+            "to derive patch rules for your SWFK."
+        )
+        cal_warning.setWordWrap(True)
+        cal_warning.setFont(QFont("Segoe UI", 10))
+        cal_warning.setStyleSheet(T.notice_danger_style())
+        cal_layout.addWidget(cal_warning)
+
+        cal_offline_row = QHBoxLayout()
+        self.cal_select_button = QPushButton("Select Cal .bin")
+        self.cal_select_button.setStyleSheet(button_style)
+        self.cal_select_button.clicked.connect(self.on_cal_select_clicked)
+        self.cal_patch_save_button = QPushButton("Patch & Save...")
+        self.cal_patch_save_button.setStyleSheet(button_style)
+        self.cal_patch_save_button.setEnabled(False)
+        self.cal_patch_save_button.clicked.connect(self.on_cal_patch_save_clicked)
+        cal_offline_row.addWidget(self.cal_select_button)
+        cal_offline_row.addWidget(self.cal_patch_save_button)
+        cal_layout.addLayout(cal_offline_row)
+
+        cal_online_row = QHBoxLayout()
+        self.cal_flash_patch_button = QPushButton("Patch && Flash Cal (Wave1 OBD)")
+        self.cal_flash_patch_button.setStyleSheet(button_style)
+        self.cal_flash_patch_button.setEnabled(False)
+        self.cal_flash_patch_button.clicked.connect(self.on_cal_flash_patch_clicked)
+        self.cal_flash_only_button = QPushButton("Flash Cal Only")
+        self.cal_flash_only_button.setStyleSheet(button_style)
+        self.cal_flash_only_button.setEnabled(False)
+        self.cal_flash_only_button.clicked.connect(self.on_cal_flash_only_clicked)
+        cal_online_row.addWidget(self.cal_flash_patch_button)
+        cal_online_row.addWidget(self.cal_flash_only_button)
+        cal_layout.addLayout(cal_online_row)
+
+        self.cal_file_label = QLabel("No cal file selected")
+        self.cal_file_label.setFont(QFont("Segoe UI", 11))
+        self.cal_file_label.setStyleSheet(f"color: {T.TEXT_MUTED}; padding: 5px;")
+        cal_layout.addWidget(self.cal_file_label)
+
+        self.cal_info_text = QTextEdit()
+        self.cal_info_text.setReadOnly(True)
+        self.cal_info_text.setPlaceholderText(
+            "Connect to read SVK/Wave level, or select a cal BIN for offline patch preview"
+        )
+        self.cal_info_text.setStyleSheet(T.panel_style())
+        cal_layout.addWidget(self.cal_info_text)
+        self.cal_input_path = None
+        self.cal_flash_file_path = None
+        self.tabs.addTab(cal_widget, "Cal Patcher")
 
         # DTC Tab
         dtc_widget = QWidget()
@@ -941,19 +1034,27 @@ class RFTXMainWindow(QMainWindow):
             self.ecu_info_labels["Software Version"].setText(self.ecu_info.get('sw_version') or 'Unknown')
             self.ecu_info_labels["Hardware Version"].setText(self.ecu_info.get('hw_version') or 'Unknown')
             ecu_type_display = self.ecu_info.get('ecu_type') or 'Unknown'
+            wave = self.ecu_info.get('security_wave')
+            if wave:
+                ecu_type_display = f"{ecu_type_display} ({wave})"
             system_name = self.ecu_info.get('system_name')
             if system_name and system_name.upper() not in ecu_type_display.upper():
-                ecu_type_display = f"{ecu_type_display} ({system_name})"
+                ecu_type_display = f"{ecu_type_display} — {system_name}"
+            swfk = self.ecu_info.get('swfk_version')
+            if swfk:
+                ecu_type_display = f"{ecu_type_display}\nSWFK: {swfk}"
             self.ecu_info_labels["ECU Type"].setText(ecu_type_display)
             self.ecu_info_labels["Bootloader Mode"].setText(str(self.ecu_info.get('in_bootloader', False)))
             ecu_type = (self.ecu_info.get('ecu_type') or '').upper()
             self.mg1_notice_label.setVisible(ecu_type in ('MG1', 'MD1'))
+            self._update_cal_patcher_ui()
             try:
                 tunes = self.tune_matcher.find_matching_tunes(
                     self.ecu_info.get('vin') or '',
                     self.ecu_info.get('ecu_id') or '',
                     self.ecu_info.get('sw_version') or '',
                     ecu_type=self.ecu_info.get('ecu_type'),
+                    swfk_version=self.ecu_info.get('swfk_version'),
                 )
             except Exception as e:
                 logger.error(f"Tune matching failed: {e}")
@@ -973,6 +1074,223 @@ class RFTXMainWindow(QMainWindow):
         """True for MG1/MD1 and similar auth-protected ECUs."""
         ecu_type = (self.ecu_info.get('ecu_type') or self.flasher.ecu_type or '').upper()
         return ecu_type in ('MG1', 'MD1')
+
+    def _is_mevd_wave1(self) -> bool:
+        ecu_type = (self.ecu_info.get('ecu_type') or self.flasher.ecu_type or '').upper()
+        if not ecu_type.startswith('MEVD17'):
+            return False
+        wave = self.ecu_info.get('security_wave') or self.flasher.security_wave
+        if not wave and self.flasher.svk_info:
+            wave = classify_mevd_security(self.flasher.svk_info)
+        return wave == 'Wave1'
+
+    def _update_cal_patcher_ui(self) -> None:
+        lines = []
+        svk = self.flasher.svk_info or {}
+        if svk:
+            for key in ("swfl_version", "swfk_version", "bootloader", "hwel"):
+                if svk.get(key):
+                    lines.append(f"{key}: {svk[key]}")
+        wave = self.ecu_info.get('security_wave') or self.flasher.security_wave
+        if wave:
+            lines.append(f"Security: {wave}")
+        ecu_type = (self.ecu_info.get('ecu_type') or self.flasher.ecu_type or 'Unknown')
+        lines.append(f"ECU type: {ecu_type}")
+        if self._is_mevd_wave1():
+            lines.append("Wave1 OBD cal patch/flash: ENABLED")
+            self.cal_flash_patch_button.setEnabled(self.flasher.connected)
+            self.cal_flash_only_button.setEnabled(
+                self.flasher.connected and bool(self.cal_flash_file_path)
+            )
+        else:
+            if ecu_type.upper().startswith('MEVD17'):
+                lines.append(f"{wave or 'Unknown'} security — OBD cal flash disabled (bench unlock required)")
+            else:
+                lines.append("Connect a Wave1 MEVD17.2 DME for online cal flash")
+            self.cal_flash_patch_button.setEnabled(False)
+            self.cal_flash_only_button.setEnabled(False)
+        if lines and not self.cal_input_path:
+            self.cal_info_text.setPlainText("\n".join(lines))
+
+    def _build_svk_info_for_cal(self) -> dict:
+        svk = dict(self.flasher.svk_info or {})
+        if self.ecu_info.get('swfk_version'):
+            svk['swfk_version'] = self.ecu_info['swfk_version']
+        if self.ecu_info.get('swfl_version'):
+            svk['swfl_version'] = self.ecu_info['swfl_version']
+        if self.ecu_info.get('bootloader'):
+            svk['bootloader'] = self.ecu_info['bootloader']
+        return svk
+
+    def on_cal_select_clicked(self):
+        file_name, _ = QFileDialog.getOpenFileName(
+            self, "Select Cal BIN", "", "Binary Files (*.bin);;All Files (*)"
+        )
+        if not file_name:
+            return
+        if not os.path.exists(file_name) or os.path.getsize(file_name) == 0:
+            QMessageBox.critical(self, "Error", "Invalid or empty .bin file")
+            return
+        with open(file_name, "rb") as f:
+            data = f.read()
+        self.cal_input_path = file_name
+        self.cal_flash_file_path = file_name
+        size_kb = len(data) / 1024
+        self.cal_file_label.setText(
+            f"Selected: {os.path.basename(file_name)} ({size_kb:.1f} KB)"
+        )
+        svk_info = self._build_svk_info_for_cal()
+        profile = detect_mevd_cal(data, svk_info)
+        lines = [f"File: {file_name}", f"Size: {len(data):,} bytes"]
+        if profile:
+            lines.append(f"Profile: {profile.ecu.name}")
+            lines.append(f"SWFK: {profile.ecu.swfk_id}-{profile.ecu.swfk_version}")
+            patched, logs = patch_cal(
+                data, profile, is_full_flash=len(data) > MEVD17_CAL_SIZE
+            )
+            lines.append("")
+            lines.append("Patch preview:")
+            lines.extend(f"  {line}" for line in logs)
+            if patched != data:
+                lines.append("")
+                lines.append("Ready to patch — click 'Patch & Save' or use online flash buttons.")
+            self.cal_patch_save_button.setEnabled(True)
+        else:
+            lines.append("")
+            lines.append("No matching MEVD17 cal profile (check SWFK/SVK or file size).")
+            self.cal_patch_save_button.setEnabled(False)
+        self.cal_info_text.setPlainText("\n".join(lines))
+        if self._is_mevd_wave1() and self.flasher.connected:
+            self.cal_flash_only_button.setEnabled(True)
+
+    def on_cal_patch_save_clicked(self):
+        if not self.cal_input_path:
+            QMessageBox.warning(self, "Error", "Select a cal .bin file first")
+            return
+        default_name = os.path.splitext(os.path.basename(self.cal_input_path))[0] + "_CAL_PATCHED.bin"
+        save_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Patched Cal", default_name, "Binary Files (*.bin)"
+        )
+        if not save_path:
+            return
+        reply = QMessageBox.warning(
+            self,
+            "Confirm Cal Patch",
+            "USE AT YOUR OWN RISK.\n\n"
+            "This writes a cal unlock patch copy.\n"
+            "Flashing the wrong file can permanently damage your ECU.\n\n"
+            "Continue?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            changed, logs = patch_cal_file(
+                self.cal_input_path, save_path, self._build_svk_info_for_cal()
+            )
+            self.cal_info_text.setPlainText("\n".join([f"Saved: {save_path}", ""] + logs))
+            if changed:
+                QMessageBox.information(self, "Cal Patch Complete", f"Patched file saved to:\n{save_path}")
+            else:
+                QMessageBox.warning(
+                    self,
+                    "No Changes",
+                    "File saved but no patch bytes were applied.\n"
+                    "Add cal_refs/stock.bin + patched.bin to derive rules.",
+                )
+        except Exception as e:
+            QMessageBox.critical(self, "Patch Failed", str(e))
+
+    def on_cal_flash_patch_clicked(self):
+        if self.thread and self.thread.isRunning():
+            QMessageBox.warning(self, "Error", "Another operation is in progress")
+            return
+        if not self.flasher.connected:
+            QMessageBox.warning(self, "Error", "Please connect to the ECU first")
+            return
+        if not self._require_flashable_target():
+            return
+        if not self._is_mevd_wave1():
+            QMessageBox.critical(
+                self,
+                "Wave1 Required",
+                "Online cal patch flash requires Wave1 MEVD17.2 security.\n"
+                "Wave2/3 ECUs need bench unlock first.",
+            )
+            return
+        reply = QMessageBox.warning(
+            self,
+            "Confirm Cal Patch Flash",
+            "This will read the cal sector, apply the unlock patch, and partial-flash it.\n\n"
+            "• Ignition ON, engine OFF\n"
+            "• Park, stationary\n"
+            "• Battery on stable 12V+ charger\n\n"
+            "Proceed?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if reply != QMessageBox.Yes:
+            return
+        stock_path = self.cal_input_path if self.cal_input_path else None
+        self.thread = FlasherThread(
+            self.flasher, "flash_cal_patch", stock_cal_path=stock_path
+        )
+        self.thread.progress.connect(self.progress_bar.setValue)
+        self.thread.finished.connect(self.on_cal_operation_finished)
+        self.thread.status.connect(self.status_label.setText)
+        self.cal_flash_patch_button.setEnabled(False)
+        self.cal_flash_only_button.setEnabled(False)
+        self.thread.start()
+
+    def on_cal_flash_only_clicked(self):
+        if self.thread and self.thread.isRunning():
+            QMessageBox.warning(self, "Error", "Another operation is in progress")
+            return
+        if not self.flasher.connected:
+            QMessageBox.warning(self, "Error", "Please connect to the ECU first")
+            return
+        if not self._require_flashable_target():
+            return
+        if not self._is_mevd_wave1():
+            QMessageBox.critical(self, "Wave1 Required", "Cal-only flash requires Wave1 security.")
+            return
+        if not self.cal_flash_file_path:
+            file_name, _ = QFileDialog.getOpenFileName(
+                self, "Select Cal Tune File", "", "Binary Files (*.bin)"
+            )
+            if not file_name:
+                return
+            self.cal_flash_file_path = file_name
+        reply = QMessageBox.warning(
+            self,
+            "Confirm Cal Flash",
+            "Partial flash of calibration sector only.\n\nProceed?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if reply != QMessageBox.Yes:
+            return
+        self.thread = FlasherThread(
+            self.flasher,
+            "flash_cal",
+            flash_file=self.cal_flash_file_path,
+        )
+        self.thread.progress.connect(self.progress_bar.setValue)
+        self.thread.finished.connect(self.on_cal_operation_finished)
+        self.thread.status.connect(self.status_label.setText)
+        self.cal_flash_patch_button.setEnabled(False)
+        self.cal_flash_only_button.setEnabled(False)
+        self.thread.start()
+
+    def on_cal_operation_finished(self, success, message, data):
+        self.status_label.setText("")
+        self.thread = None
+        self._update_cal_patcher_ui()
+        if success:
+            QMessageBox.information(self, "Success", message)
+        else:
+            QMessageBox.critical(self, "Error", message)
 
     def on_irom_select_clicked(self):
         file_name, _ = QFileDialog.getOpenFileName(

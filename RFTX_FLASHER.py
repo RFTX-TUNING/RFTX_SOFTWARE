@@ -47,6 +47,18 @@ from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QThread, QSize
 # Import our tune matcher
 from tune_matcher import TuneMatcher
 from bmw_irom_patcher import detect_irom, describe_irom, patch_irom
+from bmw_mevd_cal_patcher import (
+    MEVD17_CAL_SIZE,
+    MEVD17_CAL_START,
+    GEN1_WAVE1_BTLD_VERSIONS,
+    GEN1_WAVE2_BTLD_VERSIONS,
+    classify_mevd_security,
+    detect_mevd_cal,
+    extract_cal_from_full_flash,
+    patch_cal,
+    mevd17_security_key,
+    split_svk_token,
+)
 # Safe path for log file
 log_file_path = os.path.join(
     os.path.dirname(sys.executable if getattr(sys, 'frozen', False) else __file__),
@@ -263,10 +275,12 @@ ECU_MEMORY_MAPS = {
             {"name": "Program", "start": 0x890000, "size": 0x170000, "protected": True}
         ],
         "protocol": "UDS",
-        "security_algorithm": "crc",
+        "security_algorithm": "mevd17",
         "seed_key_length": 4,
         "transfer_size": 0x800,  # 2KB
-        "erase_required": True
+        "erase_required": True,
+        "cal_start": MEVD17_CAL_START,
+        "cal_size": MEVD17_CAL_SIZE,
     },
     "MG1": {
         "flash_start": 0x800000,
@@ -299,6 +313,32 @@ ECU_MEMORY_MAPS = {
         "erase_required": True
     }
 }
+
+# SVK token prefixes used to distinguish Gen1 MEVD17.2 vs Gen2 MG1/MD1
+MEVD17_GEN1_BTLD_IDS = frozenset(
+    {"00003072", "00003075", "0000306F", "00003080", "00003084", "00003087"}
+)
+MEVD17_GEN1_SW_IDS = frozenset(
+    {"00003076", "00003074", "0000437F"}
+)
+MG1_GEN2_BTLD_IDS = frozenset(
+    {"000048DC", "00004295", "00003E4B", "00006198", "00005D53", "000048D9", "000048DB"}
+)
+
+# BMW binary SVK (DID 0xF101/0xF102) process-class → parsed field name
+SVK_PROCESS_CLASS_FIELDS = {
+    0x01: "hwel",
+    0x02: "hwap",
+    0x05: "cafd_version",
+    0x06: "bootloader",
+    0x08: "swfl_version",
+    0x09: "swff_version",
+    0x0D: "swfk_version",
+}
+SVK_TOKEN_RE = re.compile(
+    r"([0-9A-F]{8})-(\d{3})\.(\d{3})\.(\d{3})",
+    re.IGNORECASE,
+)
 
 # Default memory map for unknown ECUs
 DEFAULT_MEMORY_MAP = {
@@ -1086,6 +1126,8 @@ class BMWFlasher:
         self.hw_version = None
         self.ecu_type = None
         self.ecu_memory_map = None
+        self.svk_info: Dict[str, str] = {}
+        self.security_wave: Optional[str] = None
         self.in_bootloader = False
         self.watchdog_timer = None
         self.last_activity = 0
@@ -1549,57 +1591,157 @@ class BMWFlasher:
         return None
 
     @staticmethod
-    def _parse_bmw_svk(raw: bytes) -> Dict[str, str]:
-        """Extract HW/SW identifiers from a BMW current-SVK (DID 0xF101) payload."""
+    def _format_svk_entry_token(svk_id: bytes, main: int, sub: int, patch: int) -> str:
+        ident = svk_id.hex().upper().zfill(8)
+        return f"{ident}-{main:03d}.{sub:03d}.{patch:03d}"
+
+    @staticmethod
+    def _parse_bmw_svk_binary(raw: bytes) -> Dict[str, str]:
+        """Parse BMW binary SVK structure (ISO-14229 DID F101/F102)."""
         parsed: Dict[str, str] = {}
-        if not raw:
+        if len(raw) < 15:
             return parsed
 
-        markers = {
-            b"HWEL": "hw_version",
-            b"HWAP": "hw_version",
-            b"SWFL": "sw_version",
-            b"SWFF": "sw_version",
-            b"SWFK": "sw_version",
-            b"BTLD": "bootloader",
-        }
-        for marker, field in markers.items():
-            idx = 0
-            while field not in parsed:
-                found = raw.find(marker, idx)
-                if found < 0:
-                    break
-                chunk = raw[found + 4 : found + 28]
-                value = BMWFlasher._decode_ident_string(chunk)
-                if value:
-                    parsed[field] = value
-                    logger.info(f"  SVK {marker.decode()}: {value}")
-                idx = found + 4
+        entries_count = struct.unpack_from(">H", raw, 2)[0]
+        if entries_count < 1 or entries_count > 32:
+            return parsed
+
+        entries_size = entries_count * 8
+        entries_start = len(raw) - entries_size
+        if entries_start < 7 or entries_start + entries_size > len(raw):
+            return parsed
+
+        for index in range(entries_count):
+            offset = entries_start + (index * 8)
+            process_class, svk_id, main, sub, patch = struct.unpack_from(
+                ">B4sBBB", raw, offset
+            )
+            field = SVK_PROCESS_CLASS_FIELDS.get(process_class)
+            if not field:
+                continue
+            token = BMWFlasher._format_svk_entry_token(svk_id, main, sub, patch)
+            parsed[field] = token
+            logger.info(
+                f"  SVK {field.upper()} (0x{process_class:02X}): {token}"
+            )
+        return parsed
+
+    @staticmethod
+    def _parse_bmw_svk_regex(raw: bytes) -> Dict[str, str]:
+        """Best-effort token extraction when SVK layout is unknown."""
+        parsed: Dict[str, str] = {}
+        text = raw.decode("ascii", errors="ignore").upper()
+        for match in SVK_TOKEN_RE.finditer(text):
+            token = match.group(0).upper()
+            ident = token.split("-", 1)[0]
+            if ident in MEVD17_GEN1_BTLD_IDS:
+                parsed.setdefault("bootloader", token)
+            elif ident in MEVD17_GEN1_SW_IDS:
+                if ident == "0000437F":
+                    parsed.setdefault("swfk_version", token)
+                else:
+                    parsed.setdefault("swfl_version", token)
+                    parsed.setdefault("hwel", token)
+            elif ident.startswith("000043"):
+                parsed.setdefault("swfk_version", token)
+            elif ident.startswith("000030"):
+                if "swfl_version" not in parsed and ident.endswith("76"):
+                    parsed.setdefault("swfl_version", token)
+                elif "hwel" not in parsed and ident.endswith("74"):
+                    parsed.setdefault("hwel", token)
+                elif "bootloader" not in parsed and ident.endswith("72"):
+                    parsed.setdefault("bootloader", token)
+        return parsed
+
+    @staticmethod
+    def _finalize_svk_parsed(parsed: Dict[str, str], raw: bytes) -> Dict[str, str]:
+        if parsed.get("swfl_version"):
+            parsed["sw_version"] = parsed["swfl_version"]
+        elif parsed.get("swfk_version"):
+            parsed["sw_version"] = parsed["swfk_version"]
+        if parsed.get("hwel"):
+            parsed["hw_version"] = parsed["hwel"]
+        elif parsed.get("hwap"):
+            parsed["hw_version"] = parsed["hwap"]
 
         text = raw.decode("ascii", errors="ignore").upper()
-        for family in ("MG1CP", "MG1CS", "MG1", "MD1CP", "MD1", "MEVD17"):
+        for family in ("MEVD17", "MG1CP", "MG1CS", "MD1CP", "MD1"):
             if family in text:
                 parsed["ecu_family"] = family
                 break
+        if "ecu_family" not in parsed and re.search(r"\bMG1(C[PS][0-9A-Z]+)?\b", text):
+            parsed["ecu_family"] = "MG1"
+
+        inferred = BMWFlasher._ecu_type_from_svk(parsed)
+        if inferred:
+            if inferred == "MEVD17.2":
+                parsed["ecu_family"] = "MEVD17"
+            elif not parsed.get("ecu_family"):
+                parsed["ecu_family"] = inferred
 
         part_match = re.search(r"0[89]\d{9}", text)
         if part_match:
             parsed["bmw_part"] = part_match.group(0)
-
         return parsed
+
+    @staticmethod
+    def _parse_bmw_svk(raw: bytes) -> Dict[str, str]:
+        """Extract HW/SW identifiers from a BMW current-SVK (DID 0xF101) payload."""
+        if not raw:
+            return {}
+
+        parsed: Dict[str, str] = {}
+        parsed.update(BMWFlasher._parse_bmw_svk_binary(raw))
+
+        markers = {
+            b"HWEL": "hwel",
+            b"HWAP": "hwap",
+            b"SWFL": "swfl_version",
+            b"SWFF": "swff_version",
+            b"SWFK": "swfk_version",
+            b"BTLD": "bootloader",
+            b"CAFD": "cafd_version",
+        }
+        for marker, field in markers.items():
+            if parsed.get(field):
+                continue
+            found = raw.find(marker)
+            if found < 0:
+                continue
+            chunk = raw[found + 4 : found + 28]
+            value = BMWFlasher._decode_ident_string(chunk)
+            if value:
+                parsed[field] = value
+                logger.info(f"  SVK {marker.decode()}: {value}")
+
+        if not parsed.get("bootloader") and not parsed.get("swfk_version"):
+            parsed.update(BMWFlasher._parse_bmw_svk_regex(raw))
+
+        return BMWFlasher._finalize_svk_parsed(parsed, raw)
 
     def _read_bmw_svk_identification(self) -> Dict[str, str]:
         """Read DID 0xF101/0xF102 and parse SVK entries for HW/SW/part numbers."""
         info: Dict[str, str] = {}
-        for did, label in (
-            (BMW_DID_CURRENT_SVK, "current SVK"),
-            (BMW_DID_SUPPLIER_SVK, "supplier SVK"),
-        ):
-            raw = self._read_uds_did_raw(did)
-            if not raw:
-                continue
-            logger.info(f"  Read {label} (0x{did:04X}), {len(raw)} bytes")
-            info.update(self._parse_bmw_svk(raw))
+
+        current_raw = self._read_uds_did_raw(BMW_DID_CURRENT_SVK)
+        if current_raw:
+            logger.info(
+                f"  Read current SVK (0x{BMW_DID_CURRENT_SVK:04X}), {len(current_raw)} bytes"
+            )
+            info.update(self._parse_bmw_svk(current_raw))
+
+        supplier_raw = self._read_uds_did_raw(BMW_DID_SUPPLIER_SVK)
+        if supplier_raw:
+            logger.info(
+                f"  Read supplier SVK (0x{BMW_DID_SUPPLIER_SVK:04X}), {len(supplier_raw)} bytes"
+            )
+            supplier = self._parse_bmw_svk(supplier_raw)
+            # F101 (current SVK) is authoritative for active flash tokens; F102 is reference.
+            if supplier.get("swfk_version"):
+                info["supplier_swfk_version"] = supplier["swfk_version"]
+            for key, value in supplier.items():
+                info.setdefault(key, value)
+
         return info
 
     def _read_bmw_ecu_ident(self, record_id: int) -> Optional[str]:
@@ -1682,6 +1824,14 @@ class BMWFlasher:
                     mfg_data = self._read_uds_did_first([0xF18B], "ECU manufacturing data")
 
                     svk_info = self._read_bmw_svk_identification()
+                    self.svk_info = dict(svk_info)
+                    ecu_info["svk"] = dict(svk_info)
+                    if svk_info.get("swfk_version"):
+                        ecu_info["swfk_version"] = svk_info["swfk_version"]
+                    if svk_info.get("swfl_version"):
+                        ecu_info["swfl_version"] = svk_info["swfl_version"]
+                    if svk_info.get("bootloader"):
+                        ecu_info["bootloader"] = svk_info["bootloader"]
                     if not self.hw_version and svk_info.get("hw_version"):
                         self.hw_version = svk_info["hw_version"]
                     if not self.sw_version and svk_info.get("sw_version"):
@@ -1748,9 +1898,19 @@ class BMWFlasher:
             sgbd_index=ecu_info.get("sgbd_index"),
             odx_id=ecu_info.get("odx_id"),
             ecu_family=ecu_info.get("ecu_family"),
+            svk_info=self.svk_info,
         )
         ecu_info['ecu_type'] = self.ecu_type
         self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+
+        if (self.ecu_type or "").upper().startswith("MEVD17"):
+            self.security_wave = classify_mevd_security(
+                self.svk_info,
+                boot_control=ecu_info.get("boot_control"),
+                manufacturing_date=ecu_info.get("mfg_data"),
+            )
+            ecu_info["security_wave"] = self.security_wave
+            ecu_info["wave1_obd_flash"] = self.security_wave == "Wave1"
             
         # Check if we're in bootloader mode
         self.in_bootloader = self._check_bootloader_mode()
@@ -1765,9 +1925,56 @@ class BMWFlasher:
         """Fallback ECU type when identification strings are unavailable."""
         if self.interface in (self.INTERFACE_ENET, self.INTERFACE_ENET_CAN, self.INTERFACE_DOIP):
             if self.enet_target in FLASHABLE_HSFZ_TARGETS:
-                return "MG1"
+                # F-series DME over ENET is usually MEVD17.2 unless SVK proves MG1/MD1.
+                return "MEVD17.2"
             return "MEVD17.2"
         return "MSD80"
+
+    @staticmethod
+    def _svk_token_id(value: Optional[str]) -> str:
+        if not value:
+            return ""
+        token = value.strip().upper().replace(" ", "")
+        return token.split("-", 1)[0]
+
+    @staticmethod
+    def _ecu_type_from_svk(svk_info: Optional[Dict[str, str]]) -> Optional[str]:
+        """Infer ECU type from BMW SVK HW/SW/BTLD tokens."""
+        if not svk_info:
+            return None
+
+        btld_id = BMWFlasher._svk_token_id(svk_info.get("bootloader"))
+        swfl_id = BMWFlasher._svk_token_id(svk_info.get("swfl_version"))
+        swfk_id = BMWFlasher._svk_token_id(svk_info.get("swfk_version"))
+        hwel_id = BMWFlasher._svk_token_id(svk_info.get("hwel"))
+
+        if btld_id in MG1_GEN2_BTLD_IDS:
+            return "MG1"
+
+        if btld_id in MEVD17_GEN1_BTLD_IDS:
+            return "MEVD17.2"
+
+        if detect_mevd_cal(b"", svk_info):
+            return "MEVD17.2"
+
+        btld_raw = svk_info.get("bootloader") or ""
+        if btld_raw:
+            _, btld_ver = split_svk_token(btld_raw)
+            if btld_ver in GEN1_WAVE1_BTLD_VERSIONS or btld_ver in GEN1_WAVE2_BTLD_VERSIONS:
+                return "MEVD17.2"
+
+        for token in (swfl_id, swfk_id, hwel_id):
+            if token in MEVD17_GEN1_SW_IDS or token.startswith("000030"):
+                return "MEVD17.2"
+
+        family = (svk_info.get("ecu_family") or "").upper()
+        if family.startswith("MEVD17"):
+            return "MEVD17.2"
+        if family.startswith("MG1"):
+            return "MG1"
+        if family.startswith("MD1"):
+            return "MD1"
+        return None
 
     def _determine_ecu_type(
         self,
@@ -1778,8 +1985,15 @@ class BMWFlasher:
         sgbd_index: str = None,
         odx_id: str = None,
         ecu_family: str = None,
+        svk_info: Optional[Dict[str, str]] = None,
     ) -> str:
         """Determine the ECU type from identification strings."""
+        svk_info = svk_info or {}
+        from_svk = self._ecu_type_from_svk(svk_info)
+        if from_svk:
+            logger.info(f"ECU type from SVK: {from_svk}")
+            return from_svk
+
         combined = " ".join(
             part for part in (
                 ecu_id, sw_version, hw_version, system_name, sgbd_index, odx_id, ecu_family,
@@ -1787,19 +2001,21 @@ class BMWFlasher:
         ).upper()
 
         if ecu_family:
+            if ecu_family.startswith("MEVD17"):
+                return "MEVD17.2"
             if ecu_family.startswith("MG1"):
                 return "MG1"
             if ecu_family.startswith("MD1"):
                 return "MD1"
-            if ecu_family.startswith("MEVD17"):
-                return "MEVD17.2"
 
         if combined:
-            if re.search(r"MG1(C[PS][0-9A-Z]*)?", combined):
+            if "MEVD17" in combined:
+                return "MEVD17.2"
+            if re.search(r"\bMG1(C[PS][0-9A-Z]+)?\b", combined):
                 return "MG1"
-            if re.search(r"MD1(C[PS][0-9A-Z]*)?", combined):
+            if re.search(r"\bMD1(C[PS][0-9A-Z]+)?\b", combined):
                 return "MD1"
-            for candidate in ("MEVD17.2", "MSD81", "MSD80", "MG1", "MD1"):
+            for candidate in ("MEVD17.2", "MSD81", "MSD80"):
                 if candidate in combined:
                     return candidate
             for ecu_type in ECU_MEMORY_MAPS.keys():
@@ -1819,6 +2035,230 @@ class BMWFlasher:
         """Get the memory map for the specified ECU type."""
         return ECU_MEMORY_MAPS.get(ecu_type, DEFAULT_MEMORY_MAP)
     
+    def _classify_mevd_security(self) -> str:
+        """Return Wave1/Wave2/Wave3 for the connected MEVD17 ECU."""
+        if self.security_wave:
+            return self.security_wave
+        self.security_wave = classify_mevd_security(self.svk_info)
+        return self.security_wave
+
+    def _require_wave1_obd_cal_flash(self) -> None:
+        """Raise if this ECU cannot use the Wave1 OBD cal flash path."""
+        if self._is_authenticated_flash_ecu():
+            raise RuntimeError(self._bench_workflow_message())
+        if not (self.ecu_type or "").upper().startswith("MEVD17"):
+            raise RuntimeError(
+                f"Cal-only flash is supported for MEVD17.2 ECUs only (detected: {self.ecu_type})"
+            )
+        wave = self._classify_mevd_security()
+        if wave != "Wave1":
+            raise RuntimeError(
+                f"{wave} security detected — OBD cal patch/flash requires Wave1.\n\n"
+                "Your DME needs a bench unlock (Wave2) or ship-to-unlock service (Wave3) "
+                "before custom map flashing is possible."
+            )
+
+    def _wave1_cal_flash_message(self) -> str:
+        return (
+            "Wave1 MEVD17.2 cal patch/flash over OBD.\n\n"
+            "Ensure ignition ON, engine OFF, Park, stable 12V+ charger connected.\n"
+            "First flash applies the cal unlock patch; subsequent flashes can load custom maps."
+        )
+
+    def _get_cal_sector(self) -> Dict:
+        if not self.ecu_memory_map:
+            self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+        for sector in self.ecu_memory_map.get("sectors", []):
+            if sector.get("name") == "Calibration":
+                return sector
+        return {
+            "name": "Calibration",
+            "start": self.ecu_memory_map.get("cal_start", MEVD17_CAL_START),
+            "size": self.ecu_memory_map.get("cal_size", MEVD17_CAL_SIZE),
+            "protected": False,
+        }
+
+    def read_cal_sector(self, progress_callback: Callable = None) -> bytes:
+        """Read the calibration sector from the ECU."""
+        if not self.connected and not self.connect():
+            raise ConnectionError("Could not connect to ECU")
+        if not self.vin:
+            self.read_ecu_info()
+
+        if not self.ecu_memory_map:
+            self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+
+        sector = self._get_cal_sector()
+        sector_start = sector["start"]
+        sector_size = sector["size"]
+        cal_data = bytearray()
+
+        readonly_ok = self._probe_readonly_backup()
+        if not readonly_ok:
+            if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session(for_flash=False):
+                raise RuntimeError("Could not enter programming session to read cal sector")
+            if self.security_level < SECURITY_LEVEL_PROGRAMMING and not self.security_access():
+                raise RuntimeError("Could not get security access to read cal sector")
+
+        block_size = min(self.ecu_memory_map.get("transfer_size", 0x800), 0x1000)
+        for offset in range(0, sector_size, block_size):
+            address = sector_start + offset
+            size = min(block_size, sector_size - offset)
+            block = self._read_memory(address, size)
+            if not block:
+                raise RuntimeError(f"Failed to read cal memory at 0x{address:X}")
+            cal_data.extend(block)
+            if progress_callback:
+                progress_callback((offset + size) / sector_size * 100)
+
+        logger.info(f"Read cal sector: {len(cal_data)} bytes from 0x{sector_start:X}")
+        return bytes(cal_data)
+
+    def _run_programming_integrity_check(self) -> bool:
+        """Run BMW check programming integrity routine after cal write."""
+        routine_control_type = 0x01
+        routine_id_bytes = ROUTINE_CHECK_PROGRAMMING_INTEGRITY.to_bytes(2, byteorder="big")
+        response = self._send_uds_command(
+            UDS_ROUTINE_CONTROL,
+            [routine_control_type] + list(routine_id_bytes),
+        )
+        if response and response[0] == UDS_ROUTINE_CONTROL + POSITIVE_RESPONSE:
+            logger.info("Programming integrity check routine accepted")
+            return True
+        logger.warning("Programming integrity check routine not accepted (may be optional)")
+        return False
+
+    def flash_cal_only(
+        self,
+        flash_file: str,
+        progress_callback: Callable = None,
+        *,
+        cal_data: bytes = None,
+    ) -> bool:
+        """Partial flash: write calibration sector only."""
+        self._require_wave1_obd_cal_flash()
+
+        if not self.connected and not self.connect():
+            raise ConnectionError("Could not connect to ECU")
+
+        if not self.vin or not self.ecu_type:
+            self.read_ecu_info()
+
+        if not self.ecu_memory_map:
+            self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+
+        if self.session_type != SESSION_PROGRAMMING and not self.enter_programming_session():
+            raise RuntimeError("Could not enter programming session for cal flash")
+
+        if self.security_level < SECURITY_LEVEL_PROGRAMMING and not self.security_access():
+            raise RuntimeError("Could not get security access for cal flash")
+
+        if cal_data is None:
+            with open(flash_file, "rb") as f:
+                raw = f.read()
+            if len(raw) > MEVD17_CAL_SIZE:
+                cal_data = extract_cal_from_full_flash(raw)
+            else:
+                cal_data = raw
+
+        sector = self._get_cal_sector()
+        sector_start = sector["start"]
+        sector_size = sector["size"]
+
+        if len(cal_data) > sector_size:
+            raise ValueError(
+                f"Cal data too large: {len(cal_data)} bytes, max: {sector_size} bytes"
+            )
+        if len(cal_data) < sector_size:
+            cal_data = cal_data + b"\xFF" * (sector_size - len(cal_data))
+
+        logger.info(
+            f"Starting partial cal flash ({len(cal_data) / 1024:.1f} KB) at 0x{sector_start:X}"
+        )
+
+        if self.ecu_memory_map.get("erase_required", True):
+            if not self._erase_memory_sector(sector_start, sector_size):
+                raise RuntimeError("Failed to erase calibration sector")
+
+        block_size = self.ecu_memory_map.get("transfer_size", 0x800)
+        bytes_written = 0
+        for offset in range(0, len(cal_data), block_size):
+            address = sector_start + offset
+            block = cal_data[offset : offset + block_size]
+            if not self._write_memory(address, block):
+                raise RuntimeError(f"Failed to write cal block at 0x{address:X}")
+            bytes_written += len(block)
+            if progress_callback:
+                progress_callback(bytes_written / len(cal_data) * 100)
+            if offset % 0x10000 == 0 and offset > 0:
+                self._send_uds_command(UDS_TESTER_PRESENT, [0x00])
+
+        self._run_programming_integrity_check()
+        logger.info("Partial cal flash completed successfully")
+        return True
+
+    def flash_cal_patch(
+        self,
+        stock_cal_path: str = None,
+        progress_callback: Callable = None,
+    ) -> bool:
+        """Read/patch stock cal and partial-flash the unlock patch (Wave1)."""
+        self._require_wave1_obd_cal_flash()
+
+        if not self.connected and not self.connect():
+            raise ConnectionError("Could not connect to ECU")
+
+        if not self.svk_info:
+            self.read_ecu_info()
+
+        profile = detect_mevd_cal(b"", self.svk_info)
+        if not profile:
+            swfk = (self.svk_info or {}).get("swfk_version", "unknown")
+            raise RuntimeError(
+                "No cal patch profile matches this ECU SVK "
+                f"(swfk_version={swfk!r}). "
+                "Expected SWFK 0000437F-030.005.011 or add rules to bmw_mevd_cal_patcher.py"
+            )
+
+        if not profile.signature_patches and not profile.fixed_patches:
+            raise RuntimeError(
+                f"Cal profile matched ({profile.ecu.name}) but no patch rules are configured.\n\n"
+                "Add reference files to derive unlock bytes:\n"
+                "  cal_refs/stock.bin    — stock cal read (512 KB or full 2 MB flash)\n"
+                "  cal_refs/patched.bin  — unlocked/patched cal for the same SWFK\n\n"
+                "Restart RFTX after adding both files, or contact RFTX-TUNING for a "
+                "pre-built patch for SWFK 0000437F-030.005.011."
+            )
+
+        if stock_cal_path and os.path.isfile(stock_cal_path):
+            with open(stock_cal_path, "rb") as f:
+                stock_data = f.read()
+            logger.info(f"Using stock cal file: {stock_cal_path}")
+        else:
+            logger.info("Reading cal sector from ECU...")
+            stock_data = self.read_cal_sector(
+                lambda p: progress_callback(p * 0.3) if progress_callback else None
+            )
+
+        patched_data, patch_logs = patch_cal(stock_data, profile, is_full_flash=False)
+        for line in patch_logs:
+            logger.info(f"  Cal patch: {line}")
+
+        if patched_data == stock_data:
+            raise RuntimeError(
+                "Cal patch produced no changes — patch rules did not modify the cal image.\n\n"
+                "Verify cal_refs/stock.bin and cal_refs/patched.bin match SWFK "
+                "0000437F-030.005.011, then restart RFTX."
+            )
+
+        return self.flash_cal_only(
+            flash_file="",
+            progress_callback=(
+                lambda p: progress_callback(30 + p * 0.7) if progress_callback else None
+            ),
+            cal_data=patched_data,
+        )
+
     def _check_bootloader_mode(self) -> bool:
         """Check if the ECU is in bootloader mode."""
         # Different ECUs have different ways to check bootloader mode
@@ -2197,7 +2637,7 @@ class BMWFlasher:
         seed = int.from_bytes(seed_bytes, byteorder="big")
         logger.info(f"Received seed: 0x{seed:X} ({seed_key_length} bytes)")
 
-        key = self._calculate_key(seed, security_algorithm)
+        key = self._calculate_key(seed, security_algorithm, access_level=request_sub)
         key_bytes = key.to_bytes(seed_key_length, byteorder="big")
 
         if self.protocol == "KWP2000":
@@ -2296,27 +2736,28 @@ class BMWFlasher:
         self.security_level = SECURITY_LEVEL_PROGRAMMING
         return True
     
-    def _calculate_key(self, seed: int, algorithm: str) -> int:
+    def _calculate_key(
+        self, seed: int, algorithm: str, access_level: int = 0x01
+    ) -> int:
         """Calculate the security access key from the seed using the specified algorithm."""
         if algorithm == "xor":
-            
             key = ((seed ^ 0x5A3C) + 0x7F1B) & 0xFFFFFFFF
             return key
-            
-        elif algorithm == "crc":
-           
+
+        if algorithm == "mevd17":
+            return mevd17_security_key(seed, access_level)
+
+        if algorithm == "crc":
             key = seed
-            for i in range(32):  # 32-bit CRC
+            for _ in range(32):
                 if key & 0x80000000:
                     key = ((key << 1) ^ 0x4C11DB7) & 0xFFFFFFFF
                 else:
                     key = (key << 1) & 0xFFFFFFFF
             return key
-            
-        else:
-            # Default algorithm
-            logger.warning(f"Unknown security algorithm: {algorithm}, using default")
-            return ((seed ^ 0xA35C) + 0xF12B) & 0xFFFFFFFF
+
+        logger.warning(f"Unknown security algorithm: {algorithm}, using default")
+        return ((seed ^ 0xA35C) + 0xF12B) & 0xFFFFFFFF
     
     def backup_ecu(self, backup_path: str = None, progress_callback: Callable = None) -> str:
         """Backup the ECU to a file and return the filename."""
@@ -2977,7 +3418,9 @@ def main():
     parser.add_argument('--dtcs', action='store_true', help='Read DTCs')
     parser.add_argument('--clear-dtcs', action='store_true', help='Clear DTCs')
     parser.add_argument('--live-data', action='store_true', help='Read live data')
-    parser.add_argument('--reset', action='store_true', help='Reset ECU')
+    parser.add_argument('--flash-cal', metavar='FILE', help='Partial flash cal sector only (Wave1 MEVD17.2)')
+    parser.add_argument('--flash-cal-patch', action='store_true', help='Read, patch, and flash cal unlock (Wave1)')
+    parser.add_argument('--stock-cal', metavar='FILE', help='Stock cal file for --flash-cal-patch (optional)')
     
     args = parser.parse_args()
     
@@ -3036,7 +3479,31 @@ def main():
             print(f"Hardware Version: {ecu_info.get('hw_version', 'Unknown')}")
             print(f"ECU Type: {ecu_info.get('ecu_type', 'Unknown')}")
             print(f"Bootloader Mode: {ecu_info.get('in_bootloader', False)}")
+            if ecu_info.get('security_wave'):
+                print(f"Security Wave: {ecu_info.get('security_wave')}")
+            if ecu_info.get('swfk_version'):
+                print(f"SWFK: {ecu_info.get('swfk_version')}")
             
+        elif args.flash_cal:
+            def progress(percent):
+                sys.stdout.write(f"\rCal flash progress: {percent:.1f}%")
+                sys.stdout.flush()
+            try:
+                flasher.flash_cal_only(args.flash_cal, progress)
+                print("\nCal flash completed successfully")
+            finally:
+                flasher.restore_vehicle_after_diagnostic()
+
+        elif args.flash_cal_patch:
+            def progress(percent):
+                sys.stdout.write(f"\rCal patch flash progress: {percent:.1f}%")
+                sys.stdout.flush()
+            try:
+                flasher.flash_cal_patch(args.stock_cal, progress)
+                print("\nCal patch flash completed successfully")
+            finally:
+                flasher.restore_vehicle_after_diagnostic()
+
         elif args.backup:
             def progress(percent):
                 sys.stdout.write(f"\rBackup progress: {percent:.1f}%")

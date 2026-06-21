@@ -1,0 +1,137 @@
+2026-06-20 19:57:02,626 - RFTX - INFO - Disconnected from ECU
+2026-06-20 19:57:02,627 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-20 20:05:30,986 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-20 20:05:32,994 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-20 20:05:32,995 - RFTX - INFO - HSFZ gateway responded from 169.254.45.107 (VIN: WBA2F9C39HV665041)
+2026-06-20 20:05:38,399 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-20 20:05:38,400 - RFTX - INFO - Trying UDS protocol...
+2026-06-20 20:05:38,435 - RFTX - INFO - UDS protocol detected
+2026-06-20 20:05:38,437 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-20 20:05:40,368 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-20 20:05:40,556 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-20 20:05:40,585 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,615 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,645 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,675 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,705 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,735 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,766 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,824 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,884 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:40,914 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-20 20:05:40,990 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-20 20:05:41,040 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-20 20:05:41,076 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-20 20:05:41,105 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:05:41,105 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-20 20:05:41,106 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-20 20:05:41,107 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-20 20:05:41,107 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-20 20:05:41,107 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-20 20:05:50,671 - RFTX - INFO - Read 340 DTCs from ECU
+2026-06-20 20:06:54,038 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-20 20:06:54,038 - RFTX - INFO - Trying UDS protocol...
+2026-06-20 20:06:54,041 - RFTX - INFO - UDS protocol detected
+2026-06-20 20:06:54,042 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x10)
+2026-06-20 20:06:55,472 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-20 20:06:55,625 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-20 20:06:55,630 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,632 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,642 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,645 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,647 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,650 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,653 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,659 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,664 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,666 - RFTX - INFO -   ECU serial number (0xF18C): 8665652883
+2026-06-20 20:06:55,674 - RFTX - INFO -   Read current SVK (0xF101), 81 bytes
+2026-06-20 20:06:55,680 - RFTX - INFO -   Read supplier SVK (0xF102), 81 bytes
+2026-06-20 20:06:55,684 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2
+2026-06-20 20:06:55,686 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:06:55,687 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-20 20:06:55,687 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-20 20:06:55,687 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-20 20:06:55,688 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-20 20:06:55,688 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-20 20:07:02,919 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-20 20:07:02,920 - RFTX - INFO - Trying UDS protocol...
+2026-06-20 20:07:02,927 - RFTX - INFO - UDS protocol detected
+2026-06-20 20:07:02,929 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x40)
+2026-06-20 20:07:04,582 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-20 20:07:04,739 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-20 20:07:04,747 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,754 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,762 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,767 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,774 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,781 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,787 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,802 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,814 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,823 - RFTX - INFO -   ECU serial number (0xF18C): 8665652883
+2026-06-20 20:07:04,857 - RFTX - INFO -   Read current SVK (0xF101), 121 bytes
+2026-06-20 20:07:04,873 - RFTX - INFO -   Read supplier SVK (0xF102), 49 bytes
+2026-06-20 20:07:04,881 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='8665652883'); defaulting to MEVD17.2
+2026-06-20 20:07:04,888 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:04,888 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=8665652883, SW=None, HW=None
+2026-06-20 20:07:04,888 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-20 20:07:04,889 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-20 20:07:04,889 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-20 20:07:04,889 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-20 20:07:11,748 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-20 20:07:11,749 - RFTX - INFO - Trying UDS protocol...
+2026-06-20 20:07:11,780 - RFTX - INFO - UDS protocol detected
+2026-06-20 20:07:11,781 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x30)
+2026-06-20 20:07:13,180 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-20 20:07:13,360 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-20 20:07:13,390 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,420 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,450 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,481 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,510 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,540 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,571 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,631 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,690 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,795 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-20 20:07:13,840 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-20 20:07:13,899 - RFTX - WARNING - Negative response for service 0x1A: NRC=0x11
+2026-06-20 20:07:13,899 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id=''); defaulting to MEVD17.2
+2026-06-20 20:07:13,929 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:13,930 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=None, SW=None, HW=None
+2026-06-20 20:07:13,930 - RFTX - INFO - ECU Type: MEVD17.2, Bootloader Mode: False
+2026-06-20 20:07:13,930 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MEVD17.2, Engine: UNKNOWN
+2026-06-20 20:07:13,930 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-20 20:07:13,931 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-20 20:07:35,275 - RFTX - INFO - Connected to ENET gateway at 169.254.45.107:6801
+2026-06-20 20:07:35,276 - RFTX - INFO - Trying UDS protocol...
+2026-06-20 20:07:35,313 - RFTX - INFO - UDS protocol detected
+2026-06-20 20:07:35,314 - RFTX - INFO - Connected to ECU via ENET at 169.254.45.107:6801 (target 0x12)
+2026-06-20 20:07:38,025 - RFTX - INFO -   VIN (0xF190): WBA2F9C39HV665041
+2026-06-20 20:07:38,214 - RFTX - INFO - Reading ECU identification DIDs in extended session...
+2026-06-20 20:07:38,243 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,274 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,304 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,333 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,363 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,392 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,423 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,483 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,547 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,583 - RFTX - INFO -   ECU serial number (0xF18C): 0030447205
+2026-06-20 20:07:38,657 - RFTX - INFO -   Read current SVK (0xF101), 65 bytes
+2026-06-20 20:07:38,707 - RFTX - INFO -   Read supplier SVK (0xF102), 57 bytes
+2026-06-20 20:07:38,743 - RFTX - WARNING - Could not determine ECU type from identification data (ecu_id='0030447205'); defaulting to MG1
+2026-06-20 20:07:38,773 - RFTX - WARNING - Negative response for service 0x22: NRC=0x31
+2026-06-20 20:07:38,773 - RFTX - INFO - ECU Info: VIN=WBA2F9C39HV665041, ECU ID=0030447205, SW=None, HW=None
+2026-06-20 20:07:38,773 - RFTX - INFO - ECU Type: MG1, Bootloader Mode: False
+2026-06-20 20:07:38,774 - RFTX.TuneMatcher - INFO - Searching for tunes matching ECU type: MG1, Engine: UNKNOWN
+2026-06-20 20:07:38,774 - RFTX.TuneMatcher - INFO - Found 0 tune packages: 
+2026-06-20 20:07:38,775 - RFTX.TuneMatcher - INFO - Found 0 matching tunes
+2026-06-20 20:08:03,878 - RFTX - INFO - Disconnected from ECU
+2026-06-20 20:08:03,879 - RFTX.TuneMatcher - INFO - Cleaned up temporary files
+2026-06-20 20:30:56,188 - RFTX - INFO - Sent DoIP discovery broadcast on UDP port 13400
+2026-06-20 20:30:58,202 - RFTX - INFO - Sent HSFZ discovery broadcast on UDP port 6811
+2026-06-20 22:27:50,097 - RFTX - INFO - Disconnected from ECU
+2026-06-20 22:27:50,099 - RFTX.TuneMatcher - INFO - Cleaned up temporary files

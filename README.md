@@ -18,6 +18,7 @@
 
 - Read ECU information (VIN, ECU ID, serial, SVK, ECU type)
 - Flash calibration and firmware from `.bin` files (MEVD17.2, MSD80/81)
+- **Cal Patcher** — Wave1 MEVD17.2 cal-section unlock patch + partial cal-only OBD flash
 - **iROM Patcher** — offline unlock/OBD patch for bench workflow (Gen1/Gen2 iROM)
 - Backup ECU memory to a file (where OBD read is supported)
 - Read and clear diagnostic trouble codes (DTCs)
@@ -32,7 +33,7 @@
 |------------|-----------|---------------|-----------|------------|-------------------|
 | MSD80      | KWP2000   | K+DCAN        | ✅        | ✅         | —                 |
 | MSD81      | KWP2000   | K+DCAN        | ✅        | ✅         | —                 |
-| MEVD17.2   | UDS       | K+DCAN / ENET | ✅        | ✅         | If iROM image     |
+| MEVD17.2   | UDS       | K+DCAN / ENET | ✅ (Wave1 cal) | ✅         | If iROM image     |
 | **MG1**    | UDS       | ENET          | **Coming Soon** | **Coming Soon** | ✅ |
 | **MD1**    | UDS       | ENET          | **Coming Soon** | **Coming Soon** | ✅ |
 
@@ -49,6 +50,18 @@ MG1 and MD1 ECUs use **authentication-protected flash** and do not expose classi
 3. Write the patched `.bin` back using your bench/boot-mode tool
 
 The iROM Patcher applies unlock and OBD bypass patches based on **BMW IROM PATCHER by Jtootie**. This is an **offline binary patch**, not live UDS seed/key unlock.
+
+### MEVD17.2 Wave1 — Cal Patcher (partial cal flash)
+
+For **Wave1** Gen1 SPC MEVD17.2 DMEs (e.g. N55 with low-security BTLD `000.001.030`), RFTX supports:
+
+1. **Offline:** load a stock cal `.bin` (512 KB cal-only or full 2 MB flash) → **Patch & Save**
+2. **Online (Wave1 only):** connect via ENET to DME `0x12` → **Patch & Flash Cal** (reads cal, applies unlock patch, partial-flashes cal sector)
+3. **Custom maps:** after unlock, use **Flash Cal Only** with your tune `.bin`
+
+**Patch rules:** place `cal_refs/stock.bin` and `cal_refs/patched.bin` (same SWFK) to auto-derive patch bytes. Pre-registered profile: **SWFK 0000437F-030.005.011**.
+
+Wave2/3 ECUs require bench unlock before custom map flashing.
 
 ## Hardware
 
@@ -114,7 +127,14 @@ python rftx_gui.py
    - **ENET (DoIP)** — newer F/G-series; click **Discover** to auto-detect
    - **ENET CAN Tunnel** — enter the bridge IP address
 3. Click **Connect**. ECU info appears after a successful connection.
-4. Use the **Flash**, **iROM Patcher**, **DTC**, **Settings**, **Logs**, **Help**, and **About** tabs.
+4. Use the **Flash**, **Cal Patcher**, **iROM Patcher**, **DTC**, **Settings**, **Logs**, **Help**, and **About** tabs.
+
+#### Cal Patcher tab (Wave1 MEVD17.2)
+
+1. Connect via ENET to **DME 0x12** and confirm SVK / Wave level on the Home tab.
+2. **Offline:** **Select Cal .bin** → preview patch → **Patch & Save**
+3. **Online (Wave1):** **Patch & Flash Cal** for the one-time unlock patch
+4. **Flash Cal Only** to write custom tune map bins to the cal sector
 
 #### iROM Patcher tab (no vehicle connection required)
 
@@ -149,6 +169,12 @@ python RFTX_FLASHER.py --interface doip --info
 # Flash a tune file (MEVD17.2 / MSD — not MG1 over OBD)
 python RFTX_FLASHER.py --interface enet --enet-host 169.254.5.77 --flash tune.bin
 
+# Wave1 MEVD17.2 partial cal flash
+python RFTX_FLASHER.py --interface enet --flash-cal tune_cal.bin
+
+# Wave1 cal unlock patch + flash (optional stock cal file)
+python RFTX_FLASHER.py --interface enet --flash-cal-patch --stock-cal stock_cal.bin
+
 # Backup ECU
 python RFTX_FLASHER.py --interface k+dcan --port COM3 --backup backup.bin
 
@@ -172,6 +198,9 @@ python RFTX_FLASHER.py --interface k+dcan --port COM3 --reset
 | `--info`          | Read ECU information                             |
 | `--backup FILE`   | Backup ECU to file                               |
 | `--flash FILE`    | Flash ECU from `.bin` file                       |
+| `--flash-cal FILE`| Partial flash cal sector only (Wave1 MEVD17.2)   |
+| `--flash-cal-patch` | Read, patch, and flash cal unlock (Wave1)      |
+| `--stock-cal FILE` | Optional stock cal for `--flash-cal-patch`      |
 | `--dtcs`          | Read DTCs                                        |
 | `--clear-dtcs`    | Clear DTCs                                       |
 | `--live-data`     | Read live data (10 samples)                      |
@@ -184,6 +213,8 @@ RFTX_SOFTWARE/
 ├── RFTX_FLASHER.py    # Core flasher, transports, and CLI
 ├── rftx_gui.py        # PyQt5 graphical interface
 ├── bmw_irom_patcher.py # iROM unlock/OBD patch (based on Jtootie)
+├── bmw_mevd_cal_patcher.py # Wave1 MEVD17.2 cal patch + checksum fixup
+├── cal_refs/          # Optional stock+patched cal refs for patch derivation
 ├── tune_matcher.py    # Tune package matching logic
 ├── tunes/             # Optional tune files (not included)
 ├── RELEASE_NOTES_v1.1.1.md
@@ -206,6 +237,7 @@ Logs are written to `rftx_flasher.log` (CLI/core) and `RFTX.log` (GUI).
 ## Roadmap
 
 - MG1/MD1 OBD cal flash over ENET
+- Additional SWFK cal patch profiles beyond 0000437F
 - PSdZData stock calibration matching from SVK
 - ENET PCAP import for protocol analysis
 - Expanded map definition support
