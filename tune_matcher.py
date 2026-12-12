@@ -216,55 +216,65 @@ class TuneMatcher:
         """
         confidence = 0
         path_and_file = (relative_path + '/' + filename).lower()
-        
+
+        # Empty/unknown identifiers must never count as a match: "" is a substring of
+        # every path, and "" == "" would match every tune_info entry without that key.
+        def _known(value) -> bool:
+            return bool(value) and str(value).strip().upper() not in ("", "UNKNOWN", "NONE")
+
+        def _same(a, b) -> bool:
+            return _known(a) and _known(b) and str(a) == str(b)
+
+        def _in_path(value) -> bool:
+            return _known(value) and str(value).lower() in path_and_file
+
         # If we have tune_info.json, use it for precise matching
         if tune_info:
             for tune in tune_info.get('tunes', []):
                 # Check for direct ECU ID match
-                if tune.get('ecu_id') == ecu_id:
+                if _same(tune.get('ecu_id'), ecu_id):
                     # Check if this specific bin file is mentioned
                     if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
                         return 100  # Perfect match from tune_info.json
                     confidence = max(confidence, 90)
                 
                 # Check for software version match
-                elif tune.get('sw_version') == sw_version:
+                elif _same(tune.get('sw_version'), sw_version):
                     if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
                         return 95  # Very good match from tune_info.json
                     confidence = max(confidence, 85)
                 
                 # Check for VIN pattern match
-                elif tune.get('vin_pattern') and re.search(tune.get('vin_pattern'), vin):
+                elif tune.get('vin_pattern') and _known(vin) and re.search(tune.get('vin_pattern'), vin):
                     if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
                         return 90  # Good match from tune_info.json
                     confidence = max(confidence, 80)
                 
                 # Check for ECU type match
-                elif tune.get('ecu_type') == ecu_type:
+                elif _same(tune.get('ecu_type'), ecu_type):
                     if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
                         return 85  # Good match from tune_info.json
                     confidence = max(confidence, 75)
                 
                 # Check for engine code match
-                elif tune.get('engine_code') == engine_code:
+                elif _same(tune.get('engine_code'), engine_code):
                     if filename in tune.get('bin_files', []) or relative_path in tune.get('paths', []):
                         return 80  # Good match from tune_info.json
                     confidence = max(confidence, 70)
         
         # Direct matching based on path and filename
-        if ecu_id.lower() in path_and_file:
+        if _in_path(ecu_id):
             confidence = max(confidence, 90)
-        elif ecu_type.lower() in path_and_file:
+        elif _in_path(ecu_type):
             confidence = max(confidence, 80)
-        elif sw_version.lower() in path_and_file:
+        elif _in_path(sw_version):
             confidence = max(confidence, 85)
-        elif engine_code.lower() in path_and_file:
+        elif _in_path(engine_code):
             confidence = max(confidence, 75)
-            
+
         # Check for common BMW engine codes in the path if we don't already have a match
-        if confidence < 60 and engine_code != "UNKNOWN":
-            if engine_code.lower() in path_and_file:
-                confidence = max(confidence, 60)
+        if confidence < 60 and _in_path(engine_code):
+            confidence = max(confidence, 60)
                 
         # If we have no better match but the file is in a folder structure that seems relevant
         if confidence == 0:
