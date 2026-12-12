@@ -227,6 +227,9 @@ class ISOTPHandler:
     
     def __init__(self, port: serial.Serial, tx_id: int = CAN_ID_REQUEST, rx_id: int = CAN_ID_RESPONSE):
         self.port = port
+        # Serialises request/response pairs so the watchdog thread (tester present,
+        # battery check) cannot interleave frames with a backup/flash in progress.
+        self.lock = threading.RLock()
         self.tx_id = tx_id
         self.rx_id = rx_id
         self.timeout = 5.0  # Default timeout in seconds
@@ -236,12 +239,13 @@ class ISOTPHandler:
         
     def send(self, data: bytes) -> Optional[bytes]:
         """Send data using ISO-TP protocol and return the response."""
-        if len(data) <= 7:
-            # Single frame
-            return self._send_single_frame(data)
-        else:
-            # Multi-frame
-            return self._send_multi_frame(data)
+        with self.lock:
+            if len(data) <= 7:
+                # Single frame
+                return self._send_single_frame(data)
+            else:
+                # Multi-frame
+                return self._send_multi_frame(data)
     
     def _send_single_frame(self, data: bytes) -> Optional[bytes]:
         """Send a single frame ISO-TP message."""
@@ -751,9 +755,12 @@ class BMWFlasher:
         if self.ecu_id:
             self.ecu_type = self._determine_ecu_type(self.ecu_id)
             ecu_info['ecu_type'] = self.ecu_type
-            
-            # Get memory map for this ECU type
-            self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+
+            # Get memory map for this ECU type (only when the type is known)
+            if self.ecu_type in ECU_MEMORY_MAPS:
+                self.ecu_memory_map = self._get_memory_map(self.ecu_type)
+            else:
+                self.ecu_memory_map = None
             
         # Check if we're in bootloader mode
         self.in_bootloader = self._check_bootloader_mode()
@@ -764,7 +771,7 @@ class BMWFlasher:
         
         return ecu_info
     
-    def _determine_ecu_type(self, ecu_id: str) -> str:
+    def _determine_ecu_type(self, ecu_id: str) -> Optional[str]:
         """Determine the ECU type from the ECU ID."""
         ecu_id = ecu_id.upper()
         
@@ -785,13 +792,23 @@ class BMWFlasher:
             if ecu_type in ecu_id:
                 return ecu_type
                 
-        # Default to MSD80 if we can't determine the type
-        logger.warning(f"Could not determine ECU type from ID: {ecu_id}, defaulting to MSD80")
-        return "MSD80"
-    
-    def _get_memory_map(self, ecu_type: str) -> Dict:
-        """Get the memory map for the specified ECU type."""
-        return ECU_MEMORY_MAPS.get(ecu_type, DEFAULT_MEMORY_MAP)
+        # Do not guess: using the wrong memory map can erase/overwrite the wrong
+        # sectors and brick the ECU. Leave the type unknown so backup/flash refuse.
+        logger.error(f"Could not determine ECU type from ID: {ecu_id}; backup and flash are disabled")
+        return None
+
+    def _get_memory_map(self, ecu_type: Optional[str]) -> Dict:
+        """Get the memory map for the specified ECU type.
+
+        Raises ValueError for an unknown/undetected ECU instead of falling back to a
+        default map, so that no erase or write is ever done with a guessed layout.
+        """
+        if ecu_type not in ECU_MEMORY_MAPS:
+            raise ValueError(
+                f"Unknown or undetected ECU type ({ecu_type!r}); refusing to continue "
+                "without a verified memory map"
+            )
+        return ECU_MEMORY_MAPS[ecu_type]
     
     def _check_bootloader_mode(self) -> bool:
         """Check if the ECU is in bootloader mode."""

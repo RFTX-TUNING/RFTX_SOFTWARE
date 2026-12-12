@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon, QPalette, QColor, QLinearGradient
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from rftx_flasherr import BMWFlasher
+from RFTX_FLASHER import BMWFlasher
 from tune_matcher import TuneMatcher
 import logging
 
@@ -485,7 +485,7 @@ class RFTXMainWindow(QMainWindow):
             self.ecu_info_labels["ECU ID"].setText(self.ecu_info.get('ecu_id', 'Unknown'))
             self.ecu_info_labels["Software Version"].setText(self.ecu_info.get('sw_version', 'Unknown'))
             self.ecu_info_labels["Hardware Version"].setText(self.ecu_info.get('hw_version', 'Unknown'))
-            self.ecu_info_labels["ECU Type"].setText(self.ecu_info.get('ecu_type', 'Unknown'))
+            self.ecu_info_labels["ECU Type"].setText(self.ecu_info.get('ecu_type') or 'Unknown')
             self.ecu_info_labels["Bootloader Mode"].setText(str(self.ecu_info.get('in_bootloader', False)))
             tunes = self.tune_matcher.find_matching_tunes(
                 self.ecu_info.get('vin', ''),
